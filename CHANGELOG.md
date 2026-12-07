@@ -6,6 +6,23 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.1.1 (2026-12-08)
+
+Completed the distribution packages so every official package (`.deb`, `.rpm`, `.pkg.tar.zst`, `.tar.gz`) bundles **all 4 binaries including TUI (`pulseguard-tui`) and GTK3 GUI + tray (`pulseguard-app`)**.
+
+- **Added: all 4 binaries bundled (`pulseguardd`, `pulseguard`, `pulseguard-tui`, `pulseguard-app`).** Built inside Debian 12 (`bookworm`, `glibc >= 2.34`) with `libgtk-3-dev` for both `amd64` and `arm64`.
+- **Added: desktop integration & automatic daemon startup.** Added `/usr/share/applications/pulseguard.desktop` alongside `/etc/xdg/autostart/pulseguard-app.desktop`, and enabled automatic `pulseguard.service` activation/start during `.deb`, `.rpm`, and `.pkg.tar.zst` installation when `systemd` is active.
+- **Published artifacts (`0.1.1`)**:
+  - APT repository guide: <https://lafine.net/linux/dl/pulseguard/apt/index.html>
+  - RPM repository guide: <https://lafine.net/linux/dl/pulseguard/rpm/index.html>
+  - Pacman repository guide: <https://lafine.net/linux/dl/pulseguard/arch/index.html>
+  - `.deb` (`amd64`): <https://lafine.net/linux/dl/pulseguard/pulseguard_0.1.1_amd64.deb>
+  - `.deb` (`arm64`): <https://lafine.net/linux/dl/pulseguard/pulseguard_0.1.1_arm64.deb>
+  - `.tar.gz` (`x86_64`): <https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.1-linux-x86_64.tar.gz> ([SHA256](https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.1-linux-x86_64.tar.gz.sha256))
+  - `.tar.gz` (`aarch64`): <https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.1-linux-aarch64.tar.gz> ([SHA256](https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.1-linux-aarch64.tar.gz.sha256))
+  - `latest.json`: <https://lafine.net/linux/dl/pulseguard/latest.json>
+  - Arch Linux `PKGBUILD`: <https://lafine.net/linux/dl/pulseguard/PKGBUILD>
+
 ## 0.1.0 (2026-12-07)
 
 Initial release of PulseGuard — a Linux hardware predictive care and autonomous data evacuation daemon (`pulseguardd`) with CUI / TUI (`pulseguard`).

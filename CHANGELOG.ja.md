@@ -6,6 +6,23 @@ PulseGuard のユーザー向け変更履歴です。
 
 ---
 
+## 0.1.1 (2026-12-08)
+
+配布パッケージ構成を拡充し、すべての公式パッケージ（`.deb` / `.rpm` / `.pkg.tar.zst` / `.tar.gz`）に **TUI (`pulseguard-tui`) と GTK3 GUI＋トレイ (`pulseguard-app`) を含む全 4 バイナリ** を同梱しました。
+
+- **追加: 全 4 バイナリ同梱 (`pulseguardd`, `pulseguard`, `pulseguard-tui`, `pulseguard-app`)。** Debian 12 (`bookworm`, `glibc >= 2.34`) コンテナに `libgtk-3-dev` を導入し、`amd64` / `arm64` 両アーキテクチャで全 4 バイナリをビルド・同梱しました。
+- **追加: デスクトップ統合とデーモン自動起動。** アプリケーションメニュー用 `/usr/share/applications/pulseguard.desktop` と自動起動 `/etc/xdg/autostart/pulseguard-app.desktop` を同梱し、`.deb` / `.rpm` / `.pkg.tar.zst` 導入時に systemd 稼働環境では `pulseguard.service` を自動有効化・起動します。
+- **配布物 (`0.1.1`)**:
+  - APT リポジトリ案内: <https://lafine.net/linux/dl/pulseguard/apt/index.html>
+  - RPM リポジトリ案内: <https://lafine.net/linux/dl/pulseguard/rpm/index.html>
+  - Pacman リポジトリ案内: <https://lafine.net/linux/dl/pulseguard/arch/index.html>
+  - `.deb` (`amd64`): <https://lafine.net/linux/dl/pulseguard/pulseguard_0.1.1_amd64.deb>
+  - `.deb` (`arm64`): <https://lafine.net/linux/dl/pulseguard/pulseguard_0.1.1_arm64.deb>
+  - `.tar.gz` (`x86_64`): <https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.1-linux-x86_64.tar.gz> （[SHA256](https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.1-linux-x86_64.tar.gz.sha256)）
+  - `.tar.gz` (`aarch64`): <https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.1-linux-aarch64.tar.gz> （[SHA256](https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.1-linux-aarch64.tar.gz.sha256)）
+  - `latest.json`: <https://lafine.net/linux/dl/pulseguard/latest.json>
+  - Arch Linux `PKGBUILD`: <https://lafine.net/linux/dl/pulseguard/PKGBUILD>
+
 ## 0.1.0 (2026-12-07)
 
 初回リリースです。Linux 向けのハードウェア予知保全・自律データ退避デーモン（`pulseguardd`）および CUI / TUI（`pulseguard`）を公開しました。
