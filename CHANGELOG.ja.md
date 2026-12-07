@@ -14,7 +14,10 @@ PulseGuard のユーザー向け変更履歴です。
 - **追加: 自律保護と緊急データ退避。** `DEGRADED` 時はバッテリー充電上限 80% ロックと CPU ガバナー `powersave` 切替（復帰時自動復元）、`CRITICAL` 時は非 zram スワップの `swapoff` と `rsync` による重要ディレクトリの緊急退避（`--delete` 禁止・追記更新のみ）を実行します。D-Bus ネイティブ通知（`notify-send` フォールバック）および `org.pulseguard.Daemon.StateChanged` シグナルにも対応しています。
 - **追加: RoamSwitch 疎結合連携仕様。** `/run/pulseguard/status.json`（tmpfs 上のアトミック置換・`0644`・`schema_version: "1.0"`）により、同一ノード上の RoamSwitch と連携して Node Admission Control（並列数制限・受付停止）を行います。
 - **追加: CUI / TUI (`pulseguard`)・10 言語対応・更新確認。** ヘッドレス環境向けの CUI / TUI（`ratatui`、`SO_PEERCRED` 認可の `/run/pulseguard/control.sock`）、`system` 自動追従を含む 10 言語（`ja`, `en`, `zh-Hans`, `zh-Hant`, `ko`, `de`, `fr`, `es`, `it`, `pt-PT`）、`https://lafine.net/linux/dl/pulseguard/latest.json` を参照する手動更新チェックに対応しました。
-- **配布物 (`0.1.0`)**: Debian 12 (`bookworm`, `glibc >= 2.34`) 環境でビルドした `pulseguardd` と `pulseguard` を同梱しています（`pulseguard-app` GTK3 GUI バイナリおよび `.rpm` パッケージは `0.1.0` のビルド済み配布物には含まれていません）。
+- **配布物 (`0.1.0`)**: Debian 12 (`bookworm`, `glibc >= 2.34`) 環境でビルドした `pulseguardd` と `pulseguard` を同梱しています（`pulseguard-app` GTK3 GUI バイナリは `0.1.0` のビルド済み配布物には含まれていません）。GPG 署名付き APT (`apt`) / RPM (`dnf`, `zypper`) / Pacman (`pacman`) リポジトリとして公開しています。
+  - APT リポジトリ案内: <https://lafine.net/linux/dl/pulseguard/apt/index.html>
+  - RPM リポジトリ案内: <https://lafine.net/linux/dl/pulseguard/rpm/index.html>
+  - Pacman リポジトリ案内: <https://lafine.net/linux/dl/pulseguard/arch/index.html>
   - `.deb` (`amd64`): <https://lafine.net/linux/dl/pulseguard/pulseguard_0.1.0_amd64.deb>
   - `.deb` (`arm64`): <https://lafine.net/linux/dl/pulseguard/pulseguard_0.1.0_arm64.deb>
   - `.tar.gz` (`x86_64`): <https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.0-linux-x86_64.tar.gz> （[SHA256](https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.0-linux-x86_64.tar.gz.sha256)）

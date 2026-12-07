@@ -14,7 +14,10 @@ Initial release of PulseGuard — a Linux hardware predictive care and autonomou
 - **Added: autonomous mitigation and emergency evacuation.** On `DEGRADED`, locks battery charge threshold to 80% and switches the CPU governor to `powersave` (auto-restored on recovery). On `CRITICAL`, disables non-zram swap (`swapoff`) and runs `rsync` emergency evacuation (`--delete` strictly prohibited, append & update only). Supports native D-Bus notifications (`notify-send` fallback) and the `org.pulseguard.Daemon.StateChanged` signal.
 - **Added: loose-coupled RoamSwitch integration.** Exposes atomic `/run/pulseguard/status.json` (`0644` on tmpfs, `schema_version: "1.0"`) for Node Admission Control when installed alongside RoamSwitch.
 - **Added: CUI / TUI (`pulseguard`), 10-language support, and update checks.** Includes headless CUI/TUI (`ratatui`, `/run/pulseguard/control.sock` with `SO_PEERCRED` auth), 10 languages + `system` default (`ja`, `en`, `zh-Hans`, `zh-Hant`, `ko`, `de`, `fr`, `es`, `it`, `pt-PT`), and manual update checks against `https://lafine.net/linux/dl/pulseguard/latest.json`.
-- **Published artifacts (`0.1.0`)**: Built on Debian 12 (`bookworm`, `glibc >= 2.34`) containing `pulseguardd` and `pulseguard` (`pulseguard-app` GTK3 GUI binary and `.rpm` packages are not included in the `0.1.0` prebuilt distribution).
+- **Published artifacts (`0.1.0`)**: Built on Debian 12 (`bookworm`, `glibc >= 2.34`) containing `pulseguardd` and `pulseguard` (`pulseguard-app` GTK3 GUI binary is not included in the `0.1.0` prebuilt distribution). Published as GPG-signed APT (`apt`), RPM (`dnf` / `zypper`), and Pacman (`pacman`) repositories.
+  - APT repository guide: <https://lafine.net/linux/dl/pulseguard/apt/index.html>
+  - RPM repository guide: <https://lafine.net/linux/dl/pulseguard/rpm/index.html>
+  - Pacman repository guide: <https://lafine.net/linux/dl/pulseguard/arch/index.html>
   - `.deb` (`amd64`): <https://lafine.net/linux/dl/pulseguard/pulseguard_0.1.0_amd64.deb>
   - `.deb` (`arm64`): <https://lafine.net/linux/dl/pulseguard/pulseguard_0.1.0_arm64.deb>
   - `.tar.gz` (`x86_64`): <https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.0-linux-x86_64.tar.gz> ([SHA256](https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.0-linux-x86_64.tar.gz.sha256))

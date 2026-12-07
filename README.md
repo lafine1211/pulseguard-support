@@ -7,6 +7,47 @@
 - **Changelog (English)**: [CHANGELOG.md](CHANGELOG.md)
 - **更新履歴（日本語）**: [CHANGELOG.ja.md](CHANGELOG.ja.md)
 
+## Installation (Package Managers)
+
+### Ubuntu / Debian / Linux Mint / Raspberry Pi OS (`apt`)
+
+```bash
+curl -fsSL https://lafine.net/linux/dl/pulseguard/apt/pulseguard-archive-keyring.asc \
+  | sudo gpg --dearmor -o /usr/share/keyrings/pulseguard-archive-keyring.gpg
+echo "deb [signed-by=/usr/share/keyrings/pulseguard-archive-keyring.gpg] https://lafine.net/linux/dl/pulseguard/apt stable main" \
+  | sudo tee /etc/apt/sources.list.d/pulseguard.list
+sudo apt update && sudo apt install pulseguard
+```
+
+### Fedora / RHEL 9+ / AlmaLinux 9+ / Rocky 9+ (`dnf`)
+
+```bash
+sudo rpm --import https://lafine.net/linux/dl/pulseguard/rpm/RPM-GPG-KEY-pulseguard
+sudo curl -fsSL -o /etc/yum.repos.d/pulseguard.repo https://lafine.net/linux/dl/pulseguard/rpm/fedora/pulseguard.repo
+sudo dnf install pulseguard
+```
+
+### openSUSE (`zypper`)
+
+```bash
+sudo rpm --import https://lafine.net/linux/dl/pulseguard/rpm/RPM-GPG-KEY-pulseguard
+sudo zypper addrepo https://lafine.net/linux/dl/pulseguard/rpm/opensuse/pulseguard.repo
+sudo zypper refresh && sudo zypper install pulseguard
+```
+
+### Arch Linux (`pacman`)
+
+```bash
+curl -fsSL https://lafine.net/linux/dl/pulseguard/arch/pulseguard-repo-signing-key.asc -o /tmp/pulseguard.asc
+sudo pacman-key --add /tmp/pulseguard.asc
+sudo pacman-key --lsign-key 8E337F932070475E3ED5558CD8F672BC4BA0E0AB
+# Append to /etc/pacman.conf:
+# [pulseguard]
+# SigLevel = Required DatabaseRequired
+# Server = https://lafine.net/linux/dl/pulseguard/arch/$arch
+sudo pacman -Sy pulseguard
+```
+
 ## Published Artifacts (`v0.1.0`)
 
 - **Manifest**: <https://lafine.net/linux/dl/pulseguard/latest.json>
