@@ -6,6 +6,11 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.1 (2026-12-08)
+
+- Upgrading the package now restarts a running daemon so the new version takes over. Before, the old daemon kept running until the PC was restarted. A stopped daemon stays stopped.
+- The diagnosis run by a user outside the `pulseguard` group no longer says the CPU governor cannot be changed on PCs where it can.
+
 ## 0.2.0 (2026-12-08)
 
 Adds checks for the signs of failure old PCs show and a Parts page, fixes emergency evacuation and notifications, and gives the GUI the RoamSwitch for Linux look.
