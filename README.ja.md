@@ -50,15 +50,15 @@ sudo pacman-key --lsign-key 8E337F932070475E3ED5558CD8F672BC4BA0E0AB
 sudo pacman -Sy pulseguard
 ```
 
-## 配布ファイル一覧 (`v0.1.1`)
+## 配布ファイル一覧 (`v0.1.2`)
 
 - **マニフェスト**: <https://lafine.net/linux/dl/pulseguard/latest.json>
 - **Debian / Ubuntu (`.deb`)**:
-  - amd64 (`x86_64`): <https://lafine.net/linux/dl/pulseguard/pulseguard_0.1.1_amd64.deb>
-  - arm64 (`aarch64`): <https://lafine.net/linux/dl/pulseguard/pulseguard_0.1.1_arm64.deb>
+  - amd64 (`x86_64`): <https://lafine.net/linux/dl/pulseguard/pulseguard_0.1.2_amd64.deb>
+  - arm64 (`aarch64`): <https://lafine.net/linux/dl/pulseguard/pulseguard_0.1.2_arm64.deb>
 - **Tarball (`.tar.gz` / `.sha256`)**:
-  - `x86_64`: <https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.1-linux-x86_64.tar.gz> （[SHA256](https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.1-linux-x86_64.tar.gz.sha256)）
-  - `aarch64`: <https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.1-linux-aarch64.tar.gz> （[SHA256](https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.1-linux-aarch64.tar.gz.sha256)）
+  - `x86_64`: <https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.2-linux-x86_64.tar.gz> （[SHA256](https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.2-linux-x86_64.tar.gz.sha256)）
+  - `aarch64`: <https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.2-linux-aarch64.tar.gz> （[SHA256](https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.2-linux-aarch64.tar.gz.sha256)）
 - **Arch Linux (`PKGBUILD`)**: <https://lafine.net/linux/dl/pulseguard/PKGBUILD>
 
 > ※ このリポジトリは公開リリースノートおよび配布案内専用です（ソースコードは含みません）。

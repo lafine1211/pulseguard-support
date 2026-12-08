@@ -6,6 +6,25 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.1.2 (2026-12-08)
+
+Added the official PulseGuard app & system tray icon and overhauled all `pulseguard-app` GUI tabs with live configuration visibility, inline IPC feedback, and built-in help.
+
+- **Added: PulseGuard application icon & matching system tray icon.** Added SVG and transparent PNG icons (`48x48`, `128x128`, `256x256`, `512x512`, `scalable`), using the same icon for the app window, sidebar header, and `ksni` tray indicator.
+- **Improved: comprehensive GUI (`pulseguard-app`) tabs, evacuation visibility & built-in Help.**
+  - Dashboard, Storage, Power & Thermal, Evacuation (showing trigger timing, `watch_paths`, `destination`, and reachability), RoamSwitch (`/run/pulseguard/status.json` & detection state), and Help (quick guide, live diagnostics, and online manual button) now display actionable information both online and offline.
+  - Added inline execution feedback for evacuation, dry-run, config reload, battery charge limit, and CPU powersave buttons.
+- **Published artifacts (`0.1.2`)**:
+  - APT repository guide: <https://lafine.net/linux/dl/pulseguard/apt/index.html>
+  - RPM repository guide: <https://lafine.net/linux/dl/pulseguard/rpm/index.html>
+  - Pacman repository guide: <https://lafine.net/linux/dl/pulseguard/arch/index.html>
+  - `.deb` (`amd64`): <https://lafine.net/linux/dl/pulseguard/pulseguard_0.1.2_amd64.deb>
+  - `.deb` (`arm64`): <https://lafine.net/linux/dl/pulseguard/pulseguard_0.1.2_arm64.deb>
+  - `.tar.gz` (`x86_64`): <https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.2-linux-x86_64.tar.gz> ([SHA256](https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.2-linux-x86_64.tar.gz.sha256))
+  - `.tar.gz` (`aarch64`): <https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.2-linux-aarch64.tar.gz> ([SHA256](https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.2-linux-aarch64.tar.gz.sha256))
+  - `latest.json`: <https://lafine.net/linux/dl/pulseguard/latest.json>
+  - Arch Linux `PKGBUILD`: <https://lafine.net/linux/dl/pulseguard/PKGBUILD>
+
 ## 0.1.1 (2026-12-08)
 
 Completed the distribution packages so every official package (`.deb`, `.rpm`, `.pkg.tar.zst`, `.tar.gz`) bundles **all 4 binaries including TUI (`pulseguard-tui`) and GTK3 GUI + tray (`pulseguard-app`)**.

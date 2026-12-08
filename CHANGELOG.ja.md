@@ -6,6 +6,25 @@ PulseGuard のユーザー向け変更履歴です。
 
 ---
 
+## 0.1.2 (2026-12-08)
+
+アプリアイコン・タスクトレイアイコンの追加と、GUI (`pulseguard-app`) 全タブの表示・操作フィードバック・組み込みヘルプの大幅拡充を行いました。
+
+- **追加: PulseGuard アプリアイコン & タスクトレイアイコン対応。** 盾＋パルス波形の SVG / 透過 PNG アイコン（`48x48`, `128x128`, `256x256`, `512x512`, `scalable`）を追加し、ウィンドウアイコン・サイドバー・タスクトレイアイコンを同一アイコンで統一しました。
+- **改善: GUI (`pulseguard-app`) 全タブの情報表示・退避設定可視化・組み込みヘルプ追加。**
+  - デーモン稼働中・停止中どちらでも、Dashboard / Storage / Power & Thermal / Evacuation（退避の発動タイミング・`watch_paths`・`destination` 到達性）/ RoamSwitch（`/run/pulseguard/status.json` と RoamSwitch 検出状況）/ Help（クイックガイド・環境診断・オンラインマニュアルリンク）を表示するようにしました。
+  - 緊急退避・ドライラン・設定再読込・バッテリー充電制限・CPU 省電力切替ボタンの実行結果を GUI 内に直接フィードバック表示します。
+- **配布物 (`0.1.2`)**:
+  - APT リポジトリ案内: <https://lafine.net/linux/dl/pulseguard/apt/index.html>
+  - RPM リポジトリ案内: <https://lafine.net/linux/dl/pulseguard/rpm/index.html>
+  - Pacman リポジトリ案内: <https://lafine.net/linux/dl/pulseguard/arch/index.html>
+  - `.deb` (`amd64`): <https://lafine.net/linux/dl/pulseguard/pulseguard_0.1.2_amd64.deb>
+  - `.deb` (`arm64`): <https://lafine.net/linux/dl/pulseguard/pulseguard_0.1.2_arm64.deb>
+  - `.tar.gz` (`x86_64`): <https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.2-linux-x86_64.tar.gz> （[SHA256](https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.2-linux-x86_64.tar.gz.sha256)）
+  - `.tar.gz` (`aarch64`): <https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.2-linux-aarch64.tar.gz> （[SHA256](https://lafine.net/linux/dl/pulseguard/pulseguard-0.1.2-linux-aarch64.tar.gz.sha256)）
+  - `latest.json`: <https://lafine.net/linux/dl/pulseguard/latest.json>
+  - Arch Linux `PKGBUILD`: <https://lafine.net/linux/dl/pulseguard/PKGBUILD>
+
 ## 0.1.1 (2026-12-08)
 
 配布パッケージ構成を拡充し、すべての公式パッケージ（`.deb` / `.rpm` / `.pkg.tar.zst` / `.tar.gz`）に **TUI (`pulseguard-tui`) と GTK3 GUI＋トレイ (`pulseguard-app`) を含む全 4 バイナリ** を同梱しました。
