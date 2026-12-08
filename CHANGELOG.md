@@ -6,6 +6,39 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.0 (2026-12-08)
+
+Adds checks for the signs of failure old PCs show and a Parts page, fixes emergency evacuation and notifications, and gives the GUI the RoamSwitch for Linux look.
+
+#### Signs of failure on old PCs
+
+- Read/write errors, file systems switched to read-only and SATA link resets are picked up from the kernel log within seconds. 5 or more errors in 24 hours on an internal disk are critical and starts the evacuation; external USB disks only warn.
+- New checks: ext4/btrfs error counts, degraded RAID (mdadm), memory errors (EDAC, machine check), PCIe errors, CPU thermal throttling, voltage alarms, GPU temperature and ECC, USB over-current and repeated disconnects.
+- Unexpected power-offs (30 days), kernel crash records, a flat CMOS battery (clock found in the past at start-up), battery cycle count and sudden charge drops.
+- SMART 199 (cable CRC errors) is reported as a cable to replace, separately from disk failure. The SSD's remaining life is forecast from its wear rate.
+- Network, display, audio, storage and USB parts without a driver, and firmware that failed to load, are listed (they do not lower the score).
+- New Parts page with the model, CPU, memory type and free slots, drive interface and size, battery model and design capacity, ready to copy. Serial numbers are left out.
+
+#### Changed behaviour
+
+- Evacuation now looks for the folders in each user's home (before, in root's home, so Documents and the like were not found) and refuses a destination on the same disk as the files.
+- Evacuation runs once when the state turns critical and retries after 30 minutes if it failed (before, rsync was started again every 30 seconds while critical).
+- Desktop notifications now reach the logged-in users; a new problem is shown once and a lasting critical one every hour.
+- A fan is stalled only if it was seen spinning before (an empty fan header no longer reads as critical).
+- A low-charge battery's voltage is no longer an alarm; peripheral batteries are ignored; USB-C charging counts as AC.
+- SMART 231 on hard disks is no longer read as SSD life; the SMART verdict, NVMe warnings and spare area are checked.
+- The CPU governor and charge limit are put back when the daemon stops, and what was changed survives a restart. Switching the charge limit off restores the previous value.
+- A config file with a syntax error is reported (GUI and `pulseguard doctor`) instead of silently falling back to defaults.
+- Internal SATA disks were not read by SMART (the "scsi" type from `smartctl --scan` was passed on); fixed. USB disks are monitored too.
+- On desktops without a tray (GNOME without the AppIndicator extension), closing the window quits and the login start does nothing; before, the window was hidden with no way to reopen it.
+
+#### GUI and commands
+
+- The GUI uses the RoamSwitch for Linux look and layout; the icons share its shield, and the tray icon changes colour with the state.
+- Evacuation settings (destination, folders, exclusions, users, SSH key) can be changed in the GUI; users outside the `pulseguard` group are asked for an administrator password.
+- New: `pulseguard config show`, `pulseguard config set <section.key> <value>`, `pulseguard evacuate --check`.
+- Packages create the `pulseguard` group; the example config ships with evacuation off and no destination.
+
 ## 0.1.2 (2026-12-08)
 
 Added the official PulseGuard app & system tray icon and overhauled all `pulseguard-app` GUI tabs with live configuration visibility, inline IPC feedback, and built-in help.
