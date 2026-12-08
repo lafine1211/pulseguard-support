@@ -12,7 +12,7 @@ Adds checks for the signs of failure old PCs show and a Parts page, fixes emerge
 
 #### Signs of failure on old PCs
 
-- Read/write errors, file systems switched to read-only and SATA link resets are picked up from the kernel log within seconds. 5 or more errors in 24 hours on an internal disk are critical and starts the evacuation; external USB disks only warn.
+- Read/write errors, file systems switched to read-only and SATA link resets are read from the kernel log as they happen and judged at the next check (every 30 seconds). 5 or more errors in 24 hours on an internal disk are critical and starts the evacuation; external USB disks only warn.
 - New checks: ext4/btrfs error counts, degraded RAID (mdadm), memory errors (EDAC, machine check), PCIe errors, CPU thermal throttling, voltage alarms, GPU temperature and ECC, USB over-current and repeated disconnects.
 - Unexpected power-offs (30 days), kernel crash records, a flat CMOS battery (clock found in the past at start-up), battery cycle count and sudden charge drops.
 - SMART 199 (cable CRC errors) is reported as a cable to replace, separately from disk failure. The SSD's remaining life is forecast from its wear rate.

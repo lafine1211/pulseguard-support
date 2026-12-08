@@ -2,6 +2,8 @@
 
 **English** | [日本語](MANUAL.ja.md)
 
+This manual matches the screens and commands of PulseGuard 0.2.0.
+
 ---
 
 ## 1. Requirements & Supported Distributions
@@ -12,7 +14,13 @@
   - Fedora, RHEL 9+ / AlmaLinux 9+ / Rocky Linux 9+
   - openSUSE Leap 15.6+ / Tumbleweed
   - Arch Linux / Manjaro / EndeavourOS
-- **Dependencies**: `smartmontools`, `rsync` (optional: `libnotify-bin` / `libnotify` for desktop notifications, GTK3 `libgtk-3-0` / `gtk3` for GUI)
+- **Required tools**: `smartmontools` (drive health), `rsync` (emergency evacuation)
+- **Optional**:
+  - `libnotify-bin` / `libnotify`: desktop notifications
+  - GTK3 (`libgtk-3-0` / `gtk3`): the GUI
+  - `dmidecode`: memory modules on the Parts page
+  - `pci.ids` / `hwdata`: device names
+  - `pkexec` (polkit): changing settings from the GUI with the administrator password
 
 ---
 
@@ -57,154 +65,238 @@ sudo pacman-key --lsign-key 8E337F932070475E3ED5558CD8F672BC4BA0E0AB
 sudo pacman -Sy pulseguard
 ```
 
+### Add the people who change settings to the group
+
+Installing creates the `pulseguard` group. Its members change settings from the GUI or the `pulseguard` command without a password; everyone else is asked for the administrator password at each change.
+
+```bash
+sudo usermod -aG pulseguard $USER   # then log in again
+```
+
 ---
 
 ## 3. Daemon Management (`pulseguardd`)
 
-Starting with `v0.1.1`, installing the package automatically enables and starts `pulseguard.service` when `systemd` is active.
+Monitoring, protection and emergency evacuation are done by `pulseguardd`, a service that runs as root. On systems with `systemd` it is enabled and started at installation.
 
 ```bash
-# Check daemon status
+# Check status
 sudo systemctl status pulseguard
 
-# Enable and start manually (if needed)
+# Start and enable by hand (if needed)
 sudo systemctl enable --now pulseguard
 
-# Restart after editing /etc/pulseguard/config.toml
-sudo systemctl restart pulseguard
+# Read the configuration file again (no restart)
+sudo systemctl reload pulseguard
 
-# View live logs
+# Follow the log
 sudo journalctl -u pulseguard -f
 ```
 
+When `pulseguardd` stops, it puts back the CPU governor and charge limit it changed. What it changed is kept in `/var/lib/pulseguard`, so it can still be put back after a restart.
+
 ---
 
-## 4. Using the Desktop GUI (`pulseguard-app`)
+## 4. Using the GUI (`pulseguard-app`)
 
-Launch **PulseGuard** from your desktop application menu or from a terminal. At login, `/etc/xdg/autostart/pulseguard-app.desktop` starts it minimized in the system tray (`--minimized`).
+Open **PulseGuard** from the application menu, or run `pulseguard-app`. At login it starts by itself and goes to the tray (task bar).
 
 ```bash
-# Open the GUI window
-pulseguard-app
-
-# Start minimized in the system tray
-pulseguard-app --minimized
+pulseguard-app                  # open the window
+pulseguard-app --minimized      # tray only (as at login)
+pulseguard-app --page parts     # open a given page
 ```
 
-### Tabs (9 Tabs)
-1. **Dashboard**: Overall `HealthScore` (0–100), state (`HEALTHY` / `DEGRADED` / `CRITICAL`), active degradation reasons
-2. **Storage**: NVMe / SATA drive temperatures, wear level, and media error deltas
-3. **Power & Thermal**: AC state, battery health & charge threshold, CPU thermal zones, fan RPM
-4. **Evacuation**: Evacuation status, dry-run, and manual emergency sync
-5. **RoamSwitch**: Live `/run/pulseguard/status.json` integration status
-6. **Language**: Switch between `system` default and 10 supported languages
-7. **Updates**: Manual update check against <https://lafine.net/linux/dl/pulseguard/latest.json> and `pkexec` package upgrade
-8. **About**: Versions of `pulseguard-app` and `pulseguardd`, plus dependency status
-9. **Help**: Quick reference and troubleshooting tips
+### 4.1 Reading the state
+
+PulseGuard shows a score from 0 to 100 and one of three states. The tray icon changes colour with the state.
+
+| State | Tray colour | Meaning | What PulseGuard does by itself |
+| :--- | :--- | :--- | :--- |
+| Healthy | Green | No problems found | Nothing |
+| Warning | Yellow | Wear, heat or something else to keep an eye on | Battery charge limit, CPU powersave (per the Protection page) |
+| Critical | Red | Hardware failure is likely | Emergency evacuation, turning off swap on a failing disk |
+
+The icon is blue while an evacuation runs and grey while `pulseguardd` is not running. From the tray menu you can open pages, start an evacuation, switch protections and change the language.
+
+On desktops without a tray (GNOME without the AppIndicator extension, for example), closing the window quits the app and the login start shows nothing. Notifications come from `pulseguardd`, so they still arrive. To get the tray on GNOME, install the AppIndicator extension (`gnome-shell-extension-appindicator` on Ubuntu).
+
+### 4.2 Pages
+
+1. **Dashboard**: score and state, what needs attention and what to do, protection applied, components
+2. **Storage**: per drive: life left, temperature, bad sectors, SMART result, power-on time, life forecast, cable errors
+3. **Power & Thermal**: battery charge, health, temperature and cycles, AC power, CPU temperature, fan speeds, CPU governor
+4. **PC-wide checks**: drive errors in the kernel log, file systems, RAID, memory, PCIe, CPU thermal throttling, GPU, power cuts, voltage, the clock battery, USB, devices without a driver
+5. **Protection**: automatic protections and what is applied now
+6. **Evacuation**: state, destination check, test run, Evacuate Now, settings
+7. **Parts**: model numbers and specs for replacement parts (copyable)
+8. **RoamSwitch**: whether RoamSwitch is told it may take new work
+9. **Help & Diagnostics**: environment diagnosis and fixes, open the TUI, open this manual
+10. **Language**: display language (follow the system, or one of 10 languages)
+11. **Upgrade**: check for and install the latest version (checked only when you press the button)
+12. **About PulseGuard**: versions, license, privacy
+
+### 4.3 What PulseGuard watches
+
+- **Drives**: SMART every hour (every 5 minutes while something is wrong): SSD life left, bad sectors, temperature, the SMART verdict, NVMe warnings and spare area. USB drives are watched too.
+- **Kernel log**: drive read/write errors, file systems switched to read-only, SATA link resets, CPU/memory hardware errors, USB over-current, firmware that failed to load. Read as they happen and judged at the next check (every 30 seconds).
+- **Power and temperature** (every 30 seconds): battery charge, health, temperature and voltage, AC power, CPU and GPU temperatures, fan speeds, CPU thermal throttle events, voltage alarms.
+- **History**: unexpected power-offs (30 days), SSD life forecast, growing cable errors (SMART 199), sudden battery drops.
+- **At start-up**: whether the motherboard clock went back in time (flat CMOS battery).
+
+Devices without a driver are not a fault: they are listed on the PC-wide checks page and do not lower the score.
+
+### 4.4 Setting up emergency evacuation
+
+In the critical state, emergency evacuation copies important folders with `rsync` to another disk or over SSH. It is off at first.
+
+1. On the Evacuation page, enter a folder on another disk as the **Destination**, or use **Choose folder**. Examples: `/media/<user>/USBDRIVE/backup`, `user@nas:/srv/evac`
+2. Write the **Folders to copy**, one per line. A name such as `Documents` is looked up in each login user's home; a path starting with `/` is copied as it is.
+3. Switch **Use emergency evacuation** on and press **Save**.
+4. **Check destination** tells whether the copy can be made.
+5. **Dry Run** tries it without copying anything.
+
+Copies go into `<PC name>/<user>/` folders at the destination. A folder on the same disk as the files is refused, because a failing disk would take both with it; the empty mount folder of an unplugged USB drive counts as the same disk too.
+
+The copy runs once by itself when the state turns critical and again after 30 minutes if it failed. `rsync` never uses `--delete`: it only adds and updates, so nothing at the destination is removed.
+
+Under **Advanced** you can change what is skipped (`.cache`, `node_modules`, ...), which users are included, and the SSH private key. For an SSH destination, give a key root can read (`pulseguardd` runs as root) and connect once with `sudo ssh user@host` to record the host key.
+
+### 4.5 Switching protections
+
+The Protection page switches these automatic protections. Switching one off puts back what it changed.
+
+- **Set a battery charge limit automatically**: when the battery is worn, hot or shows a voltage fault while on AC power, charging stops at the limit (80% by default). Only on supported laptops (ThinkPad, ASUS, Dell, Framework and others).
+- **Switch the CPU to powersave when hot**: at 85°C or more for 3 minutes the CPU governor is set to `powersave`, and back once things are normal.
+- **Stop swap on a failing drive**: when a drive gains bad sectors and the like, swap on that disk is turned off, only if the data fits in memory.
+- **Desktop notifications**: logged-in users are told about a new problem; a lasting critical one is repeated every hour.
+
+### 4.6 Replacing parts
+
+The Parts page shows the model, CPU, memory type, free slots and maximum, drive interface and size, battery model and design capacity, graphics and network. **Copy** puts the list on the clipboard. Serial numbers are left out.
+
+The Dashboard's advice also says what to look at when replacing. Growing cable errors, for example, point to a SATA cable, not the disk; a clock that goes back points to the motherboard's coin cell (usually a CR2032).
 
 ---
 
-## 5. Using the Headless TUI (`pulseguard tui` / `pulseguard-tui`)
+## 5. Using the TUI (`pulseguard tui` / `pulseguard-tui`)
 
-Ideal for SSH sessions and headless servers:
+On an SSH session or a server without a screen, an interactive dashboard runs in the terminal.
 
 ```bash
-# Launch via CLI subcommand
 pulseguard tui
-
-# Or invoke the standalone TUI binary directly
 pulseguard-tui --no-color --lang en
 ```
 
-### Keybindings
+### Keys
+
 | Key | Action |
 | :--- | :--- |
-| `r` | Refresh status immediately |
-| `d` | Run evacuation **dry-run** (no files modified) |
-| `e` | Trigger emergency evacuation (confirm with `y` / `Y`) |
-| `m` | Toggle mitigations (battery charge threshold / thermal throttle) |
-| `l` | Open language selector (`↑`/`↓` or `j`/`k` to move, `Enter` to apply, `Esc` to cancel) |
-| `q` / `Esc` | Quit TUI |
+| `e` | Start the emergency evacuation (press `y` to confirm) |
+| `m` | Undo protection (CPU governor and charge limit) |
+| `r` | Read the configuration file again |
+| `d` | Show the environment diagnosis |
+| `l` | Choose the language (`↑`/`↓` or `j`/`k`, `Enter` to choose, `Esc` to close) |
+| `q` / `Esc` | Quit the TUI |
+
+The screen refreshes every 2 seconds.
 
 ---
 
-## 6. CLI Reference (`pulseguard`)
+## 6. CUI (`pulseguard`) Command Reference
+
+Commands that change settings need root or membership of the `pulseguard` group.
 
 ```bash
-# Show current health score and degradation reasons
+# State, per-drive values, what needs attention (--json for JSON)
 pulseguard status [--json]
 
-# Watch status periodically (default: 5 seconds)
+# Print the state every few seconds (default 5)
 pulseguard watch [--interval 5]
 
-# Run environment self-check (smartctl, rsync, notify-send, sysfs, destination)
+# Environment diagnosis and fixes
 pulseguard doctor [--json]
 
-# Run emergency evacuation or dry-run
-pulseguard evacuate [--dry-run]
+# Evacuation: now / test run / check the destination
+pulseguard evacuate
+pulseguard evacuate --dry-run
+pulseguard evacuate --check
 
-# Control mitigations
-pulseguard mitigate status
-pulseguard mitigate charge-limit on|off
-pulseguard mitigate thermal on|off
-pulseguard mitigate restore
-
-# Reload daemon config or change UI language
+# Show and change settings
+pulseguard config show [--json]
+pulseguard config set evacuation.destination /media/backup
+pulseguard config set evacuation.enabled true
+pulseguard config set evacuation.watch_paths '["Documents","Pictures"]'
+pulseguard config set-json '{"mitigation":{"charge_limit_pct":70}}'
 pulseguard config reload
 pulseguard config lang <system|ja|en|zh-Hans|zh-Hant|ko|de|fr|es|it|pt-PT>
 
-# Check for updates and print versions
+# Protections
+pulseguard mitigate status
+pulseguard mitigate charge-limit on|off
+pulseguard mitigate thermal on|off
+pulseguard mitigate restore        # put back the CPU governor and charge limit
+
+# Update check and versions
 pulseguard update check [--json]
 pulseguard --version
 ```
 
+`pulseguard status` exits with `0` when healthy, `2` on a warning, and `3` when critical or while evacuating.
+
 ---
 
-## 7. Configuration (`/etc/pulseguard/config.toml`)
+## 7. Configuration File (`/etc/pulseguard/config.toml`)
 
-PulseGuard works with zero configuration out of the box. To configure **emergency evacuation**, edit `/etc/pulseguard/config.toml` and run `sudo systemctl restart pulseguard`:
+PulseGuard runs with default values when the file does not exist. Changes made in the GUI or with `pulseguard config set` are saved to this file. After editing it by hand, run `sudo systemctl reload pulseguard`. A file with a syntax error leaves the previous settings in use, and the GUI and `pulseguard doctor` show the line.
 
 ```toml
 [general]
-language = "system"         # system | ja | en | zh-Hans | zh-Hant | ko | de | fr | es | it | pt-PT
-poll_interval_sec = 30      # Fast loop interval in seconds
-smart_interval_min = 60     # Slow SMART polling interval in minutes
+language = "system"            # system | ja | en | zh-Hans | zh-Hant | ko | de | fr | es | it | pt-PT
+poll_interval_sec = 30         # power/temperature checks and status.json updates (seconds)
+smart_interval_min = 60        # SMART reading interval (minutes); 5 while something is wrong
+notify_desktop = true          # desktop notifications to logged-in users
 
 [mitigation]
-auto_battery_charge_limit = true   # Lock charge threshold to 80% on DEGRADED
-auto_thermal_throttle = true       # Switch CPU governor to powersave after 3m >85C
+auto_battery_charge_limit = true   # charge limit when the battery has a problem and AC is connected
+charge_limit_pct = 80              # charge limit (50-100)
+auto_thermal_throttle = true       # powersave after 3 minutes at 85°C or more
+auto_disable_disk_swap = true      # turn off swap on a failing disk
 
 [evacuation]
-enabled = true
+enabled = false                    # set destination before switching it on
 watch_paths = ["Documents", "Desktop", "projects"]
-destination = "/mnt/nas/pc-evacuation"   # Or SSH: "backup@nas.local:/srv/evac/"
-trigger_on_critical = true
+destination = ""                   # e.g. "/media/backup/pc-evacuation" / "backup@nas.local:/srv/evac"
+trigger_on_critical = true         # copy once by itself in the critical state
+users = []                         # empty = every login user (UID 1000 and up)
+exclude = [".cache", "node_modules", "target", ".local/share/Trash"]
+# ssh_identity = "/root/.ssh/id_ed25519"
 ```
-
-> Emergency evacuation uses `rsync` **without `--delete`** (append and update only) so destination files are never accidentally wiped.
 
 ---
 
 ## 8. RoamSwitch Integration
 
-When installed alongside RoamSwitch Server Edition (`roamswitch-server-daemon`), RoamSwitch monitors `/run/pulseguard/status.json` to apply Node Admission Control (throttling concurrency on `DEGRADED`, rejecting new workloads on `CRITICAL` / `EVACUATING`) and relays hardware alerts to RoamSwitch's configured notification channels. When PulseGuard is not installed, RoamSwitch operates completely unrestricted.
+When RoamSwitch Server Edition (`roamswitch-server-daemon`) runs on the same PC, the two work together through `/run/pulseguard/status.json`. In the warning state new work is limited to one task at a time; in the critical state and during an evacuation no new work is accepted. Problems are also forwarded to RoamSwitch's notification channels (notification history, Webhook, Telegram, Slack, Email, etc.).
+
+If `status.json` has not been updated for 90 seconds (`pulseguardd` stopped), RoamSwitch stops new work. On PCs without PulseGuard, RoamSwitch applies no limits.
 
 ---
 
-## 9. Upgrading & Uninstalling
+## 9. Updating & Uninstalling
 
-### Upgrade
+### Updating
 - **Ubuntu / Debian**: `sudo apt update && sudo apt install --only-upgrade pulseguard`
 - **Fedora / RHEL / Alma**: `sudo dnf upgrade pulseguard`
 - **openSUSE**: `sudo zypper refresh && sudo zypper update pulseguard`
 - **Arch Linux**: `sudo pacman -Syu pulseguard`
-- **GUI**: Use the **Updates** tab in `pulseguard-app`.
+- **GUI**: check and apply from the Upgrade page.
 
-### Uninstall
+### Uninstalling
 ```bash
 # Ubuntu / Debian
-sudo apt remove pulseguard
-sudo apt purge pulseguard        # Also removes /etc/pulseguard/config.toml
+sudo apt remove pulseguard       # keep /etc/pulseguard/config.toml
+sudo apt purge pulseguard        # remove the configuration too
 
 # Fedora / RHEL / Alma
 sudo dnf remove pulseguard
@@ -212,3 +304,13 @@ sudo dnf remove pulseguard
 # Arch Linux
 sudo pacman -R pulseguard
 ```
+
+---
+
+## 10. Troubleshooting
+
+- **"pulseguardd is not running"**: run `sudo systemctl enable --now pulseguard`; `sudo journalctl -u pulseguard` shows why it stopped.
+- **"Drive health is not being read"** on the Storage page: install `smartmontools`. Virtual machines have no SMART data.
+- **"The kernel log cannot be read"** on the PC-wide checks page: run `pulseguardd` as root (the packaged `pulseguard.service` does).
+- **Asked for a password at every change**: join the `pulseguard` group (section 2).
+- What is missing and how to fix it: the diagnosis on the Help & Diagnostics page, or `pulseguard doctor`.

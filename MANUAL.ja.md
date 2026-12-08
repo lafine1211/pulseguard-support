@@ -2,6 +2,8 @@
 
 [English](MANUAL.md) | **日本語**
 
+この説明書は PulseGuard 0.2.0 の画面とコマンドに合わせています。
+
 ---
 
 ## 1. 動作要件・対応ディストリビューション
@@ -12,7 +14,13 @@
   - Fedora、RHEL 9+ / AlmaLinux 9+ / Rocky Linux 9+
   - openSUSE Leap 15.6+ / Tumbleweed
   - Arch Linux / Manjaro / EndeavourOS
-- **依存ツール**: `smartmontools`, `rsync`（デスクトップ通知には `libnotify-bin` / `libnotify`、GUI には GTK3 `libgtk-3-0` / `gtk3`）
+- **必須のツール**: `smartmontools`（ディスクの状態）、`rsync`（緊急退避）
+- **あると使えるもの**:
+  - `libnotify-bin` / `libnotify`: デスクトップ通知
+  - GTK3（`libgtk-3-0` / `gtk3`）: GUI
+  - `dmidecode`: 「パーツ情報」のメモリ
+  - `pci.ids` / `hwdata`: デバイスの名前
+  - `pkexec`（polkit）: GUI から管理者のパスワードで設定を変えるとき
 
 ---
 
@@ -57,11 +65,19 @@ sudo pacman-key --lsign-key 8E337F932070475E3ED5558CD8F672BC4BA0E0AB
 sudo pacman -Sy pulseguard
 ```
 
+### 設定を変える人をグループに入れる
+
+インストールすると `pulseguard` グループができます。このグループの人は、パスワードなしで GUI や `pulseguard` コマンドから設定を変えられます。グループに入っていない人は、変更のたびに管理者のパスワードを聞かれます。
+
+```bash
+sudo usermod -aG pulseguard $USER   # 実行後、ログインし直します
+```
+
 ---
 
 ## 3. デーモン管理 (`pulseguardd`)
 
-`v0.1.1` 以降のパッケージを導入すると、`systemd` が稼働している環境では `pulseguard.service` が自動的に有効化・起動されます。
+監視と保護と緊急退避は、root で動く常駐サービス `pulseguardd` が行います。`systemd` が動いている環境では、インストール時に自動で有効になり、起動します。
 
 ```bash
 # 稼働状態の確認
@@ -70,124 +86,200 @@ sudo systemctl status pulseguard
 # 手動での起動・有効化（必要な場合）
 sudo systemctl enable --now pulseguard
 
-# 設定反映のための再起動
-sudo systemctl restart pulseguard
+# 設定ファイルを読み直す（再起動しない）
+sudo systemctl reload pulseguard
 
 # ログの確認
 sudo journalctl -u pulseguard -f
 ```
 
+`pulseguardd` を止めると、PulseGuard が変えた CPU ガバナーと充電上限を元に戻します。変えた状態は `/var/lib/pulseguard` に残すため、途中で再起動しても元に戻せます。
+
 ---
 
 ## 4. GUI (`pulseguard-app`) の使い方
 
-デスクトップ環境では、アプリケーションメニューの **PulseGuard** または端末から起動できます。ログイン時は自動起動（`/etc/xdg/autostart/pulseguard-app.desktop`）により `--minimized` でタスクバートレイへ常駐します。
+アプリケーションメニューの **PulseGuard** か、端末の `pulseguard-app` で開きます。ログインすると自動で起動し、トレイ（タスクバー）に入ります。
 
 ```bash
-# ウィンドウを開いて起動
-pulseguard-app
-
-# トレイ常駐（最小化）で起動
-pulseguard-app --minimized
+pulseguard-app                  # ウィンドウを開いて起動
+pulseguard-app --minimized      # トレイだけで起動（ログイン時と同じ）
+pulseguard-app --page parts     # 指定したページを開いて起動
 ```
 
-### タブ構成（9 タブ）
-1. **Dashboard**: 総合 `HealthScore`（0〜100）、状態（`HEALTHY` / `DEGRADED` / `CRITICAL`）、劣化理由の一覧
-2. **Storage**: NVMe / SATA ドライブの温度、SMART 寿命消耗率、メディアエラー増分
-3. **Power & Thermal**: AC 電源、バッテリー健康度・充電制限、CPU 温度、ファン回転数
-4. **Evacuation**: 緊急退避の設定状態、ドライラン / 緊急退避の実行
-5. **RoamSwitch**: `/run/pulseguard/status.json` の連携ステータス確認
-6. **Language**: 表示言語の切り替え（`system` 自動追従 ＋ 10 言語）
-7. **Updates**: <https://lafine.net/linux/dl/pulseguard/latest.json> への手動アップデート確認、`pkexec` によるパッケージ更新実行
-8. **About**: `pulseguard-app`・`pulseguardd` のバージョン、依存ツール状態表示
-9. **Help**: 基本操作とトラブルシューティング案内
+### 4.1 状態の見方
+
+PulseGuard は 0 から 100 の点数と、次の 3 つの状態で表します。トレイのアイコンは状態に合わせて色が変わります。
+
+| 状態 | トレイの色 | 意味 | PulseGuard が自動で行うこと |
+| :--- | :--- | :--- | :--- |
+| 正常 | 緑 | 問題は見つかっていません | なし |
+| 注意 | 黄 | 劣化や高温など、気をつけたいことがあります | 電池の充電上限、CPU の省電力（「保護」の設定による） |
+| 危険 | 赤 | 故障の恐れがあります | 緊急退避、壊れかけたディスクのスワップ停止 |
+
+緊急退避の実行中は青、`pulseguardd` が動いていないときは灰色になります。トレイのメニューでは、ページを開く・緊急退避を実行する・保護を切り替える・言語を変える、の操作ができます。
+
+トレイが表示されないデスクトップ（AppIndicator 拡張の無い GNOME など）では、ウィンドウを閉じると終了し、ログイン時の自動起動では何も表示しません。通知は `pulseguardd` が出すので、トレイが無くても届きます。GNOME でトレイを使うには、AppIndicator 拡張（Ubuntu では `gnome-shell-extension-appindicator`）を入れます。
+
+### 4.2 ページ
+
+1. **ダッシュボード**: 点数と状態、対応が必要なことと対処の方法、PulseGuard が行った保護、各部の状態
+2. **ストレージ**: ディスクごとの残り寿命、温度、読めない場所の数、SMART の判定、使用時間、寿命の予測、ケーブルの通信エラー
+3. **電源・サーマル**: 電池の残量・劣化度・温度・充放電の回数、AC 電源、CPU の温度、ファンの回転数、CPU ガバナー
+4. **PC 全体の記録**: カーネルの記録に出たディスクのエラー、ファイルシステム、RAID、メモリ、PCIe、熱による CPU の速度低下、GPU、突然の電源断、電圧、時計の電池、USB、ドライバのないデバイス
+5. **保護**: 自動で行う保護の切り替えと、いま適用している保護
+6. **緊急退避**: 退避の状態、退避先の確認、事前テスト、今すぐ緊急退避を実行、退避の設定
+7. **パーツ情報**: 部品を交換するときの型番と規格（コピーできます）
+8. **RoamSwitch連携**: RoamSwitch に新しい作業を受け付けてよいと伝えているか
+9. **ヘルプ・診断**: 動作環境の診断と直し方、TUI を開く、説明書を開く
+10. **言語設定**: 表示する言語（システムに従う ＋ 10 言語）
+11. **アップデート**: 最新版の確認と更新（ボタンを押したときだけ確認します）
+12. **PulseGuardについて**: バージョン、ライセンス、プライバシー
+
+### 4.3 PulseGuard が見ているもの
+
+- **ディスク**: SMART（1 時間ごと、異常があるときは 5 分ごと）。SSD の残り寿命、読めない場所の数、温度、SMART の総合判定、NVMe の警告と予備領域。USB の外付けディスクも見ます。
+- **カーネルの記録**: ディスクの読み書きエラー、ファイルシステムの読み取り専用への切り替わり、SATA の接続のやり直し、CPU・メモリのハードウェアエラー、USB の過電流、読み込めなかったファームウェア。出たときに読み取り、次の確認（30 秒ごと）で判定に入れます。
+- **電源と温度**（30 秒ごと）: 電池の残量・劣化度・温度・電圧、AC 電源、CPU と GPU の温度、ファンの回転数、熱による CPU の速度低下の回数、電圧センサーの警報。
+- **記録の積み重ね**: 突然の電源断の回数（30 日）、SSD の寿命の予測、ケーブルの通信エラー（SMART 199）の増加、電池の残量の急な低下。
+- **起動時**: マザーボードの時計が過去に戻っていないか（CMOS 電池切れ）。
+
+ドライバのないデバイスは故障ではないため、点数には入れず、「PC 全体の記録」に一覧で出します。
+
+### 4.4 緊急退避を設定する
+
+緊急退避は危険と判定したときに、大事なフォルダを別のディスクか SSH の先へ `rsync` で写します。最初はオフです。
+
+1. 「緊急退避」ページの **退避先** に、別のディスクにあるフォルダを入れます。**フォルダを選ぶ** で選べます。例: `/media/<ユーザー名>/USBドライブ/backup`、`user@nas:/srv/evac`
+2. **退避するフォルダ** を 1 行に 1 つ書きます。`Documents` のような名前は、ログインできる各ユーザーのホームの中で探します。`/` で始まるパスはそのまま写します。
+3. **緊急退避を使う** をオンにして、**保存** を押します。
+4. **退避先を確かめる** で、写せるかを確かめます。
+5. **事前テスト (Dry Run)** で、何も写さずに試せます。
+
+退避先には `<PC 名>/<ユーザー名>/` のフォルダを作って、その中へ写します。退避するファイルと同じディスクにあるフォルダは使えません。そのディスクが壊れると両方なくなるためです。USB ドライブをつないでいないときのマウント先のフォルダも、同じディスクとして断ります。
+
+危険と判定したときに 1 回だけ自動で実行し、失敗したときは 30 分後にもう一度試します。`rsync` は `--delete` を使わず、追加と更新だけを行うので、退避先のファイルを消すことはありません。
+
+**詳しい設定** では写さないもの（`.cache`、`node_modules` など）、対象のユーザー、SSH の秘密鍵を変えられます。SSH の退避先を使うときは、`pulseguardd` が root で動くため、root が読める鍵を指定します。最初に一度 `sudo ssh user@host` でつないで、相手のホスト鍵を登録してください。
+
+### 4.5 保護を切り替える
+
+「保護」ページで、次の自動の保護をオン・オフできます。オフにすると、その保護で変えた設定を元に戻します。
+
+- **電池の充電上限を自動で設定**: 電池の劣化・高温・電圧の異常があり、AC 電源につながっているとき、充電を上限（既定 80%）で止めます。対応機種（ThinkPad、ASUS、Dell、Framework など）だけで使えます。
+- **高温のとき CPU を省電力にする**: CPU が 85°C 以上を 3 分続けたとき、CPU ガバナーを `powersave` にします。正常に戻ると元に戻します。
+- **壊れかけたディスクのスワップを止める**: ディスクに読めない場所が増えたときなど、ディスク上のスワップを止めます。メモリに収まる場合だけ止めます。
+- **デスクトップに通知する**: 新しい問題が見つかったときに、ログインしている人の画面へ知らせます。危険な状態が続くときは 1 時間ごとに知らせます。
+
+### 4.6 部品を交換する
+
+「パーツ情報」ページに、機種、CPU、メモリの種類と空きスロットと最大容量、ディスクの接続と大きさ、電池の型番と設計容量、グラフィックス、ネットワークが出ます。**コピー** で一覧をクリップボードに写せます。シリアル番号は含めません。
+
+ダッシュボードの対処の方法にも交換するときに見るとよい項目を書いています。例えば、ケーブルの通信エラーが増えたときはディスクではなく SATA ケーブルの交換を、時計が過去に戻るときはボタン電池（多くは CR2032）の交換を案内します。
 
 ---
 
 ## 5. TUI (`pulseguard tui` / `pulseguard-tui`) の使い方
 
-SSH 接続先やヘッドレスサーバでは、ターミナル上で対話型ダッシュボードを起動できます。
+SSH の接続先や画面のないサーバーでは、端末で対話型の画面を使えます。
 
 ```bash
-# CUI サブコマンド経由で起動
 pulseguard tui
-
-# 直接バイナリで起動（色なし・言語指定も可能）
 pulseguard-tui --no-color --lang ja
 ```
 
 ### キー操作
+
 | キー | 動作 |
 | :--- | :--- |
-| `r` | ステータスを即時再読込 |
-| `d` | 緊急退避の **ドライラン**（実コピーなしで確認） |
-| `e` | 緊急退避を実行（確認ダイアログで `y` / `Y` で実行） |
-| `m` | 保護（バッテリー充電制限・CPU 省電力）の切り替え |
-| `l` | 表示言語選択モーダルを開く（`↑`/`↓` または `j`/`k` で選択、`Enter` で確定、`Esc` で閉じる） |
+| `e` | 緊急退避を実行（確認で `y` を押すと実行） |
+| `m` | 保護を元に戻す（CPU ガバナーと充電上限） |
+| `r` | 設定ファイルを読み直す |
+| `d` | 動作環境の診断を表示 |
+| `l` | 表示言語を選ぶ（`↑`/`↓` か `j`/`k` で選び、`Enter` で決定、`Esc` で閉じる） |
 | `q` / `Esc` | TUI を終了 |
+
+画面は 2 秒ごとに新しくなります。
 
 ---
 
 ## 6. CUI (`pulseguard`) コマンドリファレンス
 
+設定を変えるコマンドは、root か `pulseguard` グループの人が実行できます。
+
 ```bash
-# 現在のヘルススコア・劣化理由を表示（--json で JSON 出力）
+# 状態、ディスクごとの値、対応が必要なこと（--json で JSON）
 pulseguard status [--json]
 
-# 定期的にステータスを監視表示（既定 5 秒間隔）
+# 状態を定期的に表示（既定 5 秒）
 pulseguard watch [--interval 5]
 
-# 環境セルフチェック（smartctl / rsync / notify-send / sysfs / 退避先）
+# 動作環境の診断と直し方
 pulseguard doctor [--json]
 
-# 緊急退避の実行 / ドライラン
-pulseguard evacuate [--dry-run]
+# 緊急退避: 今すぐ実行 / 試しに実行 / 退避先の確認
+pulseguard evacuate
+pulseguard evacuate --dry-run
+pulseguard evacuate --check
 
-# 保護機能の個別制御
+# 設定の表示と変更
+pulseguard config show [--json]
+pulseguard config set evacuation.destination /media/backup
+pulseguard config set evacuation.enabled true
+pulseguard config set evacuation.watch_paths '["Documents","Pictures"]'
+pulseguard config set-json '{"mitigation":{"charge_limit_pct":70}}'
+pulseguard config reload
+pulseguard config lang <system|ja|en|zh-Hans|zh-Hant|ko|de|fr|es|it|pt-PT>
+
+# 保護の切り替え
 pulseguard mitigate status
 pulseguard mitigate charge-limit on|off
 pulseguard mitigate thermal on|off
-pulseguard mitigate restore
-
-# 設定再読込 / 表示言語変更
-pulseguard config reload
-pulseguard config lang <system|ja|en|zh-Hans|zh-Hant|ko|de|fr|es|it|pt-PT>
+pulseguard mitigate restore        # CPU ガバナーと充電上限を元に戻す
 
 # アップデート確認・バージョン表示
 pulseguard update check [--json]
 pulseguard --version
 ```
 
+`pulseguard status` の終了コードは、正常が `0`、注意が `2`、危険または退避中が `3` です。
+
 ---
 
 ## 7. 設定ファイル (`/etc/pulseguard/config.toml`)
 
-設定ファイルがなくてもデフォルト値で動作しますが、**緊急退避先**を指定する場合は `/etc/pulseguard/config.toml` を編集して `sudo systemctl restart pulseguard` を実行します。
+設定ファイルがなくても既定の値で動きます。GUI と `pulseguard config set` で変えた内容はこのファイルに保存されます。手で書き換えたときは `sudo systemctl reload pulseguard` で読み直します。書き間違いがあると、前の設定のまま動き、GUI と `pulseguard doctor` にその行を出します。
 
 ```toml
 [general]
-language = "system"         # system | ja | en | zh-Hans | zh-Hant | ko | de | fr | es | it | pt-PT
-poll_interval_sec = 30      # /sys 監視・status.json 更新間隔（秒）
-smart_interval_min = 60     # smartctl 監視間隔（分）
+language = "system"            # system | ja | en | zh-Hans | zh-Hant | ko | de | fr | es | it | pt-PT
+poll_interval_sec = 30         # 電源・温度の確認と status.json の更新の間隔（秒）
+smart_interval_min = 60        # SMART を読む間隔（分）。異常時は 5 分
+notify_desktop = true          # ログインしている人へデスクトップ通知
 
 [mitigation]
-auto_battery_charge_limit = true   # DEGRADED 時に充電上限 80% へ制限
-auto_thermal_throttle = true       # 85℃超過（3分継続）で powersave へ切替
+auto_battery_charge_limit = true   # 電池に異常があり AC 接続中なら充電上限を設定
+charge_limit_pct = 80              # 充電上限（50〜100）
+auto_thermal_throttle = true       # 85°C 以上が 3 分続いたら powersave
+auto_disable_disk_swap = true      # 壊れかけたディスクのスワップを止める
 
 [evacuation]
-enabled = true
+enabled = false                    # 使うときは destination を必ず設定
 watch_paths = ["Documents", "Desktop", "projects"]
-destination = "/mnt/nas/pc-evacuation"   # または SSH: "backup@nas.local:/srv/evac/"
-trigger_on_critical = true
+destination = ""                   # 例: "/media/backup/pc-evacuation" / "backup@nas.local:/srv/evac"
+trigger_on_critical = true         # 危険と判定したら自動で 1 回退避
+users = []                         # 空 = UID 1000 以上のログインできる全員
+exclude = [".cache", "node_modules", "target", ".local/share/Trash"]
+# ssh_identity = "/root/.ssh/id_ed25519"
 ```
-
-> 緊急退避は `rsync` の `--delete` を**一切使用せず**、追記・更新のみで安全に退避します。
 
 ---
 
 ## 8. RoamSwitch 連携
 
-同一ノードに RoamSwitch Server Edition (`roamswitch-server-daemon`) が導入されている場合、`/run/pulseguard/status.json` を通じて自動連携し、異常時の新規ワークロード制限（`DEGRADED` 時 1 並列 / `CRITICAL` 時受付拒否）および RoamSwitch の通知経路（通知履歴・Webhook・Telegram・Slack・Email 等）への転送が行われます。PulseGuard が未導入の環境では RoamSwitch 側は何も制約せず通常動作します。
+同じ PC に RoamSwitch Server Edition (`roamswitch-server-daemon`) が入っていると、`/run/pulseguard/status.json` を通じて連携します。注意の状態では新しい作業を 1 つずつに減らし、危険の状態と緊急退避の間は新しい作業を受け付けません。異常は RoamSwitch の通知経路（通知履歴・Webhook・Telegram・Slack・Email 等）にも転送されます。
+
+`status.json` が 90 秒以上更新されないとき（`pulseguardd` が止まったとき）は、RoamSwitch は新しい作業を止めます。PulseGuard が入っていない PC では、RoamSwitch は何も制限しません。
 
 ---
 
@@ -198,7 +290,7 @@ trigger_on_critical = true
 - **Fedora / RHEL / Alma**: `sudo dnf upgrade pulseguard`
 - **openSUSE**: `sudo zypper refresh && sudo zypper update pulseguard`
 - **Arch Linux**: `sudo pacman -Syu pulseguard`
-- **GUI**: `pulseguard-app` の **Updates** タブから確認・適用できます。
+- **GUI**: 「アップデート」ページから確認・適用できます。
 
 ### アンインストール
 ```bash
@@ -212,3 +304,13 @@ sudo dnf remove pulseguard
 # Arch Linux
 sudo pacman -R pulseguard
 ```
+
+---
+
+## 10. 困ったときは
+
+- **画面に「pulseguardd が動いていません」と出る**: `sudo systemctl enable --now pulseguard` を実行します。理由は `sudo journalctl -u pulseguard` で見られます。
+- **ストレージに「ディスクの状態を読めていません」と出る**: `smartmontools` を入れます。仮想マシンではディスクの SMART は読めません。
+- **「PC 全体の記録」に「カーネルの記録を読めません」と出る**: `pulseguardd` を root で動かしてください（パッケージの `pulseguard.service` は root で動きます）。
+- **設定を変えるたびにパスワードを聞かれる**: 2 章のとおり `pulseguard` グループに入ります。
+- 足りないものと直し方は「ヘルプ・診断」ページの診断か `pulseguard doctor` で確かめられます。
