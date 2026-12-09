@@ -130,7 +130,7 @@ PulseGuard は 0 から 100 の点数と、次の 3 つの状態で表します�
 5. **保護**: 自動で行う保護の切り替えと、いま適用している保護
 6. **緊急退避**: 退避の状態、退避先の確認、事前テスト、今すぐ緊急退避を実行、退避の設定
 7. **パーツ情報**: 部品を交換するときの型番と規格（コピーできます）
-8. **RoamSwitch連携**: RoamSwitch に新しい作業を受け付けてよいと伝えているか
+8. **RoamSwitch連携**: RoamSwitch Server に正常と伝えているか、危険と伝えているか
 9. **ヘルプ・診断**: 動作環境の診断と直し方、TUI を開く、説明書を開く
 10. **言語設定**: 表示する言語（システムに従う ＋ 10 言語）
 11. **アップデート**: 最新版の確認と更新（ボタンを押したときだけ確認します）
@@ -277,9 +277,9 @@ exclude = [".cache", "node_modules", "target", ".local/share/Trash"]
 
 ## 8. RoamSwitch 連携
 
-同じ PC に RoamSwitch Server Edition (`roamswitch-server-daemon`) が入っていると、`/run/pulseguard/status.json` を通じて連携します。注意の状態では新しい作業を 1 つずつに減らし、危険の状態と緊急退避の間は新しい作業を受け付けません。異常は RoamSwitch の通知経路（通知履歴・Webhook・Telegram・Slack・Email 等）にも転送されます。
+同じ PC に RoamSwitch Server Edition (`roamswitch-server-daemon`) が入っていると、`/run/pulseguard/status.json` を通じて連携します。状態が注意・危険・退避中に変わったときと正常に戻ったときに、RoamSwitch Server が出来事の記録に残し、RoamSwitch の通知経路（通知履歴・Webhook・Telegram・Slack・Email 等）へ知らせます。
 
-`status.json` が 90 秒以上更新されないとき（`pulseguardd` が止まったとき）は、RoamSwitch は新しい作業を止めます。PulseGuard が入っていない PC では、RoamSwitch は何も制限しません。
+`status.json` の更新が調べる間隔の 3 倍（標準で 90 秒）を超えて止まったとき（`pulseguardd` が止まったとき）は、RoamSwitch Server は PulseGuard が応答しないものとして知らせます。PulseGuard が入っていない PC では、RoamSwitch Server は何も知らせません。
 
 ---
 

@@ -130,7 +130,7 @@ On desktops without a tray (GNOME without the AppIndicator extension, for exampl
 5. **Protection**: automatic protections and what is applied now
 6. **Evacuation**: state, destination check, test run, Evacuate Now, settings
 7. **Parts**: model numbers and specs for replacement parts (copyable)
-8. **RoamSwitch**: whether RoamSwitch is told it may take new work
+8. **RoamSwitch**: whether RoamSwitch Server is told the state is normal or critical
 9. **Help & Diagnostics**: environment diagnosis and fixes, open the TUI, open this manual
 10. **Language**: display language (follow the system, or one of 10 languages)
 11. **Upgrade**: check for and install the latest version (checked only when you press the button)
@@ -277,9 +277,9 @@ exclude = [".cache", "node_modules", "target", ".local/share/Trash"]
 
 ## 8. RoamSwitch Integration
 
-When RoamSwitch Server Edition (`roamswitch-server-daemon`) runs on the same PC, the two work together through `/run/pulseguard/status.json`. In the warning state new work is limited to one task at a time; in the critical state and during an evacuation no new work is accepted. Problems are also forwarded to RoamSwitch's notification channels (notification history, Webhook, Telegram, Slack, Email, etc.).
+When RoamSwitch Server Edition (`roamswitch-server-daemon`) runs on the same PC, the two work together through `/run/pulseguard/status.json`. When the state changes to warning, critical or evacuating, and when it returns to normal, RoamSwitch Server records the event and sends it to RoamSwitch's notification channels (notification history, Webhook, Telegram, Slack, Email, etc.).
 
-If `status.json` has not been updated for 90 seconds (`pulseguardd` stopped), RoamSwitch stops new work. On PCs without PulseGuard, RoamSwitch applies no limits.
+If `status.json` has not been updated for more than three check intervals (90 seconds by default; `pulseguardd` stopped), RoamSwitch Server reports that PulseGuard is not responding. On PCs without PulseGuard, RoamSwitch Server sends nothing about it.
 
 ---
 
