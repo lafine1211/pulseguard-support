@@ -6,6 +6,10 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.7 (2026-12-09)
+
+- Fixed the mail and ntfy settings on the GUI's Protection page staying empty even after they were saved. The GUI read the settings files directly, and `/etc/pulseguard/notify.toml`, which holds these settings, can be read only by root. The GUI now reads the settings from `pulseguardd`, as the TUI does, so the saved values appear for members of the `pulseguard` group and administrators.
+
 ## 0.2.6 (2026-12-09)
 
 - A first installation now adds the person who installed PulseGuard and the logged-in administrators (members of `sudo`, `wheel` or `admin`) to the `pulseguard` group. From their next login they change settings without a password. Members of the group can also start an evacuation and book a memory test, which reboots the PC, so people who are not administrators are not added. Upgrades add no one: on a PC where PulseGuard is already installed, run `sudo usermod -aG pulseguard USERNAME`.
