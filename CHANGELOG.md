@@ -6,6 +6,11 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.4 (2026-12-09)
+
+- Fixed saving settings or checking the evacuation destination in the GUI failing with "Permission denied (os error 13)" (shown translated) for people who are not in the `pulseguard` group. The GUI is meant to ask for the administrator password and retry, but it recognized the refusal by the English error text, so it missed it in every other display language. The TUI and the command line had the same check and are fixed too.
+- In Help & Diagnostics, the "pulseguard group" row was green whenever the group existed. It now checks whether the person using the screen is in the group. If not, it says that each change asks for the password and how to change settings without one. If they joined the group but have not logged in again, it asks them to log in again.
+
 ## 0.2.3 (2026-12-09)
 
 - Notifications off this PC (ntfy, e-mail, webhook) now start their title with the sending PC's name and IP address, for example `[old-pc 192.168.1.41] PulseGuard: Critical (30/100)`. Before, only the webhook's `host` field named the PC, so with several PCs it was not clear which one a notice came from. The webhook JSON also gained an `ip` field.
