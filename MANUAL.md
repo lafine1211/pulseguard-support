@@ -124,17 +124,20 @@ On desktops without a tray (GNOME without the AppIndicator extension, for exampl
 ### 4.2 Pages
 
 1. **Dashboard**: score and state, what needs attention and what to do, protection applied, components
-2. **Storage**: per drive: life left, temperature, bad sectors, SMART result, power-on time, life forecast, cable errors
+2. **Storage**: per drive: life left, temperature, bad sectors, SMART result, power-on time, life forecast and outlook, cable errors, the drive's own test (self-test) result and buttons to start one
 3. **Power & Thermal**: battery charge, health, temperature and cycles, AC power, CPU temperature, fan speeds, CPU governor
-4. **PC-wide checks**: drive errors in the kernel log, file systems, RAID, memory, PCIe, CPU thermal throttling, GPU, power cuts, voltage, the clock battery, USB, devices without a driver
-5. **Protection**: automatic protections and what is applied now
-6. **Evacuation**: state, destination check, test run, Evacuate Now, settings
-7. **Parts**: model numbers and specs for replacement parts (copyable)
-8. **RoamSwitch**: whether RoamSwitch Server is told the state is normal or critical
-9. **Help & Diagnostics**: environment diagnosis and fixes, open the TUI, open this manual
-10. **Language**: display language (follow the system, or one of 10 languages)
-11. **Upgrade**: check for and install the latest version (checked only when you press the button)
-12. **About PulseGuard**: versions, license, privacy
+4. **PC-wide checks**: drive errors in the kernel log, file systems and free space, RAID, memory, PCIe, CPU thermal throttling, GPU, power cuts, voltage, the clock battery, USB, devices without a driver, booking the memory test (memtest86+)
+5. **Usage**: CPU and memory use per service and application, room to spare, services that can be turned off (4.9)
+6. **Protection**: automatic protections and what is applied now, check intervals, the drives' self-test schedule, notifications off this PC (4.7)
+7. **Evacuation**: state, destination check, test run, Evacuate Now, settings
+8. **Parts**: model numbers and specs for replacement parts (copyable)
+9. **RoamSwitch**: whether RoamSwitch Server is told the state is normal or critical
+10. **Help & Diagnostics**: environment diagnosis and fixes, open the TUI, open this manual
+11. **Language**: display language (follow the system, or one of 10 languages) and the notification language
+12. **Upgrade**: check for and install the latest version (checked only when you press the button)
+13. **About PulseGuard**: versions, license, privacy
+
+When a restart is needed after package updates, a notice appears at the top of the Dashboard.
 
 ### 4.3 What PulseGuard watches
 
@@ -143,6 +146,9 @@ On desktops without a tray (GNOME without the AppIndicator extension, for exampl
 - **Power and temperature** (every 30 seconds): battery charge, health, temperature and voltage, AC power, CPU and GPU temperatures, fan speeds, CPU thermal throttle events, voltage alarms.
 - **History**: unexpected power-offs (30 days), SSD life forecast, growing cable errors (SMART 199), sudden battery drops.
 - **At start-up**: whether the motherboard clock went back in time (flat CMOS battery).
+- **The drives' own test**: a short test every week (4.8).
+- **Free space**: on file systems of writable disks (every 30 seconds).
+- **Restart needed** (every 10 minutes): the apt and zypper markers, `needs-restarting -r` on Fedora and RHEL, a change to a newer kernel.
 
 Devices without a driver are not a fault: they are listed on the PC-wide checks page and do not lower the score.
 
@@ -162,6 +168,8 @@ The copy runs once by itself when the state turns critical and again after 30 mi
 
 Under **Advanced** you can change what is skipped (`.cache`, `node_modules`, ...), which users are included, and the SSH private key. For an SSH destination, give a key root can read (`pulseguardd` runs as root) and connect once with `sudo ssh user@host` to record the host key.
 
+Emergency evacuation is a last resort in the critical state. For regular backups, use a backup tool such as Déjà Dup ("Backups") or Back In Time to save to another disk on a schedule.
+
 ### 4.5 Switching protections
 
 The Protection page switches these automatic protections. Switching one off puts back what it changed.
@@ -171,11 +179,41 @@ The Protection page switches these automatic protections. Switching one off puts
 - **Stop swap on a failing drive**: when a drive gains bad sectors and the like, swap on that disk is turned off, only if the data fits in memory.
 - **Desktop notifications**: logged-in users are told about a new problem; a lasting critical one is repeated every hour.
 
+The Protection page also sets the check intervals (power and temperature in seconds, SMART in minutes); a change applies at once.
+
 ### 4.6 Replacing parts
 
 The Parts page shows the model, CPU, memory type, free slots and maximum, drive interface and size, battery model and design capacity, graphics and network. **Copy** puts the list on the clipboard. Serial numbers are left out.
 
 The Dashboard's advice also says what to look at when replacing. Growing cable errors, for example, point to a SATA cable, not the disk; a clock that goes back points to the motherboard's coin cell (usually a CR2032).
+
+### 4.7 Notifications off this PC
+
+On a PC without a screen (a home server, say), desktop notifications reach nobody. Under **Notifications off this PC** on the Protection page, warnings and critical states can be sent to the channels below, when a new reason appears and every hour while a critical state lasts.
+
+- **ntfy**: the topic URL (for example `https://ntfy.sh/a-name-hard-to-guess`). Subscribe to the same topic in the ntfy app on your phone. A protected topic also needs its access token.
+- **Webhook**: the state and reasons are POSTed as JSON.
+- **E-mail**: the SMTP server (`smtps://server:465` or `smtp://server:587`), from and to addresses, user name and password. Nothing is sent to a server that cannot encrypt.
+
+**What to send** chooses warning and critical, or critical only. **Send a test** checks the channels (as does `pulseguard notify test`). Passwords and URLs are kept in `/etc/pulseguard/notify.toml`, readable by root only, never in `config.toml`. Users outside the `pulseguard` group do not see the current values; enter only what you want to change and save, and the rest stays as it is.
+
+On a PC where RoamSwitch Server runs, state changes arrive through RoamSwitch Server's channels, so PulseGuard does not send them; the channels set here get only restart notices and tests.
+
+### 4.8 Testing the drives and memory
+
+**The drives' own test (SMART self-test)**: the drive reads its own surface. By default a short test (1-2 minutes) runs every week; the Protection page can add a long test every month. A long test takes hours on a large hard disk and slows it a little meanwhile. Nothing starts on battery power. A fault found by the test is critical. Start one by hand with the buttons on the Storage page or `pulseguard selftest /dev/sda`. Some drives do not support self-tests.
+
+**Memory test (memtest86+)**: the PC-wide checks page books memtest86+ for the next start-up only, restarts now to begin, or cancels the booking. It checks the whole memory, including the part the system uses, and the PC cannot be used for tens of minutes to hours. The result is shown on the memtest86+ screen only; if one pass finishes with 0 errors, the memory is fine. Press Esc to finish; the PC restarts into the usual system. Available on PCs that boot with GRUB and have memtest86+ installed (`sudo apt install memtest86+` on Ubuntu and Debian). It cannot start while Secure Boot is on.
+
+### 4.9 Usage
+
+The Usage page records CPU and memory use per service and application every minute and, from 7 days of summaries, shows the following. Services that can be turned off are shown once 24 hours have been recorded.
+
+- Whether the PC has room to spare (waits for memory and CPU, free memory, swap)
+- What uses the most memory and CPU
+- Services that can be turned off: ones that ran while their device or target is missing (the print service on a PC with no printer set up and nothing printed, Bluetooth with no adapter, ModemManager with no modem, snapd with no Snap applications, file search indexing that uses CPU time)
+
+Each comes with the command to turn it off and the one to turn it back on. PulseGuard never turns anything off by itself. Memory figures are approximate: memory shared between processes is counted for each of them.
 
 ---
 
@@ -196,6 +234,9 @@ pulseguard-tui --no-color --lang en
 | `m` | Undo protection (CPU governor and charge limit) |
 | `r` | Read the configuration file again |
 | `d` | Show the environment diagnosis |
+| `s` | Settings (every key; `↑`/`↓` to select, `Enter` to change, `s` to save, `t` to send a test, `Esc` to close) |
+| `t` | Book the memory test (memtest86+) |
+| `u` | Usage report |
 | `l` | Choose the language (`↑`/`↓` or `j`/`k`, `Enter` to choose, `Esc` to close) |
 | `q` / `Esc` | Quit the TUI |
 
@@ -237,6 +278,12 @@ pulseguard mitigate charge-limit on|off
 pulseguard mitigate thermal on|off
 pulseguard mitigate restore        # put back the CPU governor and charge limit
 
+# The drives' own test, memory test, notification test, usage
+pulseguard selftest /dev/sda [short|long]
+pulseguard memtest [status|schedule|reboot|cancel]
+pulseguard notify test
+pulseguard usage [--json]
+
 # Update check and versions
 pulseguard update check [--json]
 pulseguard --version
@@ -257,6 +304,9 @@ poll_interval_sec = 30         # power/temperature checks and status.json update
 smart_interval_min = 60        # SMART reading interval (minutes); 5 while something is wrong
 notify_desktop = true          # desktop notifications to logged-in users
 
+[storage]
+selftest = "short_weekly"      # off | short_weekly | short_weekly_long_monthly
+
 [mitigation]
 auto_battery_charge_limit = true   # charge limit when the battery has a problem and AC is connected
 charge_limit_pct = 80              # charge limit (50-100)
@@ -272,6 +322,8 @@ users = []                         # empty = every login user (UID 1000 and up)
 exclude = [".cache", "node_modules", "target", ".local/share/Trash"]
 # ssh_identity = "/root/.ssh/id_ed25519"
 ```
+
+Settings for notifications off this PC (4.7) are kept separately in `/etc/pulseguard/notify.toml`, readable by root only.
 
 ---
 

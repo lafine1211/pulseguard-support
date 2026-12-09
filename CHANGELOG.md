@@ -6,6 +6,30 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.2 (2026-12-09)
+
+#### Settings
+
+- Every setting can now be changed in the TUI and the GUI. In the TUI, press `s` for the settings screen. The GUI gained the check intervals and the notification language.
+- A new check interval applies without restarting the daemon.
+- Turning an automatic protection off when saving the settings now puts back the charge limit and CPU governor it had changed.
+
+#### New
+
+- Notifications off this PC: warnings and critical states can be sent to ntfy, a webhook or e-mail (SMTP), for PCs without a screen (a home server, say). Passwords and the like are kept in `/etc/pulseguard/notify.toml`, readable by root only. On a PC where RoamSwitch Server runs, state changes are left to RoamSwitch Server, which already sends them. `pulseguard notify test` sends a test.
+- The drives' own test (SMART self-test) runs as a short test every week; a long test every month can be chosen too. Nothing starts on battery power. A fault found by the test is critical. `pulseguard selftest` starts one by hand.
+- memtest86+ can be booked for the next start-up only (PCs that use GRUB). For this, the daemon may now write the GRUB environment file in `/boot/grub` and `/boot/grub2`. On the command line: `pulseguard memtest`.
+- A notice when a restart is needed after package updates: the apt and zypper markers, `needs-restarting -r` on Fedora and RHEL, and a change to a newer kernel are checked.
+- Usage report: CPU and memory use per service and application is recorded for 7 days, to show whether the PC has room to spare and which services can be turned off. Only services whose device or target is missing are named, such as the print service on a PC without a printer. The command to turn each off and the one to turn it back on are given; nothing is turned off automatically. On the command line: `pulseguard usage`.
+- A warning when a disk is running out of free space.
+- The SSD life outlook is shown from the first reading, worked out from the drive's power-on hours and wear.
+
+#### Fixed
+
+- `pulseguard tui` crashed on any action that asks the daemon, such as the diagnosis or an evacuation.
+- The RoamSwitch page now matches what happens: RoamSwitch Server records PulseGuard's state changes and sends notifications about them. It does not stop new work.
+- The evacuation page now points to backup tools for regular backups.
+
 ## 0.2.1 (2026-12-08)
 
 - Upgrading the package now restarts a running daemon so the new version takes over. Before, the old daemon kept running until the PC was restarted. A stopped daemon stays stopped.
