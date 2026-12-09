@@ -6,6 +6,11 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.5 (2026-12-09)
+
+- Fixed the window sometimes opening as an empty black frame when PulseGuard was opened from the application menu after logging in. The copy started in the tray at login brought its hidden window forward without showing its contents.
+- Fixed the tray icon never appearing when the desktop's tray was not ready yet right after login. A failed registration is now retried every 5 seconds, up to 12 times.
+
 ## 0.2.4 (2026-12-09)
 
 - Fixed saving settings or checking the evacuation destination in the GUI failing with "Permission denied (os error 13)" (shown translated) for people who are not in the `pulseguard` group. The GUI is meant to ask for the administrator password and retry, but it recognized the refusal by the English error text, so it missed it in every other display language. The TUI and the command line had the same check and are fixed too.
