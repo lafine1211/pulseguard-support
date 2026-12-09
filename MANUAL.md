@@ -69,8 +69,15 @@ sudo pacman -Sy pulseguard
 
 Installing creates the `pulseguard` group. Its members change settings from the GUI or the `pulseguard` command without a password; everyone else is asked for the administrator password at each change.
 
+From 0.2.6, a first installation adds these people to the group. The membership takes effect at their next login.
+
+- the person who installed it (with `sudo` or `pkexec`)
+- the users logged in at that time who are in an administrators group (`sudo`, `wheel` or `admin`)
+
+Members of the group can also start an evacuation and book a memory test, which reboots the PC, so people who are not administrators are never added automatically. To add someone else:
+
 ```bash
-sudo usermod -aG pulseguard $USER   # then log in again
+sudo usermod -aG pulseguard USERNAME   # then that person logs in again
 ```
 
 ---

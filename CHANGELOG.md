@@ -6,6 +6,11 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.6 (2026-12-09)
+
+- A first installation now adds the person who installed PulseGuard and the logged-in administrators (members of `sudo`, `wheel` or `admin`) to the `pulseguard` group. From their next login they change settings without a password. Members of the group can also start an evacuation and book a memory test, which reboots the PC, so people who are not administrators are not added. Upgrades add no one: on a PC where PulseGuard is already installed, run `sudo usermod -aG pulseguard USERNAME`.
+- The explanations in the GUI (the fixes in the diagnosis, the command that installs memtest86+, and so on) can now be selected and copied with the mouse. They could not be selected before.
+
 ## 0.2.5 (2026-12-09)
 
 - Fixed the window sometimes opening as an empty black frame when PulseGuard was opened from the application menu after logging in. The copy started in the tray at login brought its hidden window forward without showing its contents.
