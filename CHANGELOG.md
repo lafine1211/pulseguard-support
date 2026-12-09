@@ -6,6 +6,10 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.3 (2026-12-09)
+
+- Notifications off this PC (ntfy, e-mail, webhook) now start their title with the sending PC's name and IP address, for example `[old-pc 192.168.1.41] PulseGuard: Critical (30/100)`. Before, only the webhook's `host` field named the PC, so with several PCs it was not clear which one a notice came from. The webhook JSON also gained an `ip` field.
+
 ## 0.2.2 (2026-12-09)
 
 #### Settings

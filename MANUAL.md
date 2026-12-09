@@ -189,7 +189,7 @@ The Dashboard's advice also says what to look at when replacing. Growing cable e
 
 ### 4.7 Notifications off this PC
 
-On a PC without a screen (a home server, say), desktop notifications reach nobody. Under **Notifications off this PC** on the Protection page, warnings and critical states can be sent to the channels below, when a new reason appears and every hour while a critical state lasts.
+On a PC without a screen (a home server, say), desktop notifications reach nobody. Under **Notifications off this PC** on the Protection page, warnings and critical states can be sent to the channels below, when a new reason appears and every hour while a critical state lasts. Each title starts with the sending PC's name and IP address (for example `[old-pc 192.168.1.41] PulseGuard: Critical (30/100)`).
 
 - **ntfy**: the topic URL (for example `https://ntfy.sh/a-name-hard-to-guess`). Subscribe to the same topic in the ntfy app on your phone. A protected topic also needs its access token.
 - **Webhook**: the state and reasons are POSTed as JSON.
