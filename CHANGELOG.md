@@ -6,6 +6,11 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.9 (2026-12-10)
+
+- A reason that comes and goes is no longer announced each time it reappears. A reason that returns within 30 minutes of going away counts as still present, so a CPU moving around 95°C gives one notification. A critical reason that lasts is still announced again every hour.
+- A warning is no longer announced while the critical reason for the same part was present in the last 30 minutes. A CPU moving between 97°C and 90°C used to send critical and warning notifications in turn. Drive temperature and wear and battery temperature are handled the same way. Going up from a warning to critical is still announced.
+
 ## 0.2.8 (2026-12-10)
 
 - Notifications now show the numbers behind each reason. Every reason gets a "Details" line in e-mail, ntfy, the webhook, desktop notifications, the GUI, the TUI and the CLI: the reading, the alert threshold, the increase in 24 hours and so on.
