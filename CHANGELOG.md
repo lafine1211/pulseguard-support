@@ -6,6 +6,10 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.10 (2026-12-10)
+
+- The webhook can now send plain text. With Webhook format set to text, only the title, the reasons and their Details lines are sent as plain text (text/plain), for a receiver that shows the body as it is, such as ntfy. The default, json, still sends the state and reasons as JSON. Choose it in the GUI's notification settings, in the TUI, or with `pulseguard config set notify.webhook_format text`.
+
 ## 0.2.9 (2026-12-10)
 
 - A reason that comes and goes is no longer announced each time it reappears. A reason that returns within 30 minutes of going away counts as still present, so a CPU moving around 95°C gives one notification. A critical reason that lasts is still announced again every hour.

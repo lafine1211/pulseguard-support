@@ -199,7 +199,7 @@ The Dashboard's advice also says what to look at when replacing. Growing cable e
 On a PC without a screen (a home server, say), desktop notifications reach nobody. Under **Notifications off this PC** on the Protection page, warnings and critical states can be sent to the channels below, when a new reason appears and every hour while a critical state lasts. Each title starts with the sending PC's name and IP address (for example `[old-pc 192.168.1.41] PulseGuard: Critical (30/100)`).
 
 - **ntfy**: the topic URL (for example `https://ntfy.sh/a-name-hard-to-guess`). Subscribe to the same topic in the ntfy app on your phone. A protected topic also needs its access token.
-- **Webhook**: the state and reasons are POSTed as JSON.
+- **Webhook**: the state and reasons are POSTed. With **Webhook format** set to json (the default) they are sent as JSON; with text, only the title and the reasons are sent as plain text. Choose text for a receiver that shows the body as it is, such as ntfy.
 - **E-mail**: the SMTP server (`smtps://server:465` or `smtp://server:587`), from and to addresses, user name and password. Nothing is sent to a server that cannot encrypt.
 
 **What to send** chooses warning and critical, or critical only. **Send a test** checks the channels (as does `pulseguard notify test`). Passwords and URLs are kept in `/etc/pulseguard/notify.toml`, readable by root only, never in `config.toml`. Users outside the `pulseguard` group do not see the current values; enter only what you want to change and save, and the rest stays as it is.
