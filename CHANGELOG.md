@@ -6,6 +6,12 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.8 (2026-12-10)
+
+- Notifications now show the numbers behind each reason. Every reason gets a "Details" line in e-mail, ntfy, the webhook, desktop notifications, the GUI, the TUI and the CLI: the reading, the alert threshold, the increase in 24 hours and so on.
+- CPU temperature and thermal slowdown notifications name up to three processes using the most CPU, with their CPU use since the previous reading (100% is one CPU). Temperature notifications also give the temperature at which the CPU slows itself down.
+- Fixed thermal slowdown events being counted several times. The counters were added up per logical CPU, so on CPUs with hyper-threading the shared counters were counted more than once.
+
 ## 0.2.7 (2026-12-09)
 
 - Fixed the mail and ntfy settings on the GUI's Protection page staying empty even after they were saved. The GUI read the settings files directly, and `/etc/pulseguard/notify.toml`, which holds these settings, can be read only by root. The GUI now reads the settings from `pulseguardd`, as the TUI does, so the saved values appear for members of the `pulseguard` group and administrators.
