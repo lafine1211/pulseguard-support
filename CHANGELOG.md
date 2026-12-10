@@ -6,6 +6,10 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.11 (2026-12-10)
+
+- Fixed ntfy notifications that did not arrive when the text was long. ntfy treats a message over 4096 bytes as an attachment: a server without attachments refused it, and ntfy.sh delivered the text as a file. Now the lines that fit in 4096 bytes are sent, followed by "…". The same applies to the webhook with Webhook format set to text.
+
 ## 0.2.10 (2026-12-10)
 
 - The webhook can now send plain text. With Webhook format set to text, only the title, the reasons and their Details lines are sent as plain text (text/plain), for a receiver that shows the body as it is, such as ntfy. The default, json, still sends the state and reasons as JSON. Choose it in the GUI's notification settings, in the TUI, or with `pulseguard config set notify.webhook_format text`.
