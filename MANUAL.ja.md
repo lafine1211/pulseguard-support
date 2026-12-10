@@ -31,7 +31,7 @@
 ```bash
 curl -fsSL https://lafine.net/linux/dl/pulseguard/apt/pulseguard-archive-keyring.asc \
   | sudo gpg --dearmor -o /usr/share/keyrings/pulseguard-archive-keyring.gpg
-echo "deb [signed-by=/usr/share/keyrings/pulseguard-archive-keyring.gpg] https://lafine.net/linux/dl/pulseguard/apt stable main" \
+echo "deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/pulseguard-archive-keyring.gpg] https://lafine.net/linux/dl/pulseguard/apt stable main" \
   | sudo tee /etc/apt/sources.list.d/pulseguard.list
 sudo apt update && sudo apt install pulseguard
 ```
