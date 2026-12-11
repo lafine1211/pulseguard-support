@@ -133,7 +133,7 @@ On desktops without a tray (GNOME without the AppIndicator extension, for exampl
 1. **Dashboard**: score and state, what needs attention and what to do, protection applied, components
 2. **Storage**: per drive: life left, temperature, bad sectors, SMART result, power-on time, life forecast and outlook, cable errors, the drive's own test (self-test) result and buttons to start one
 3. **Power & Thermal**: battery charge, health, temperature and cycles, AC power, CPU temperature, fan speeds, CPU governor
-4. **PC-wide checks**: drive errors in the kernel log, file systems and free space, RAID, memory, PCIe, CPU thermal throttling, GPU, power cuts, voltage, the clock battery, USB, devices without a driver, booking the memory test (memtest86+)
+4. **PC-wide checks**: drive errors in the kernel log, file systems and free space, RAID, memory, PCIe, CPU thermal throttling, GPU, power cuts, voltage, the clock battery, USB, devices that are not working, booking the memory test (memtest86+)
 5. **Usage**: CPU and memory use per service and application, room to spare, services that can be turned off (4.9)
 6. **Protection**: automatic protections and what is applied now, check intervals, the drives' self-test schedule, notifications off this PC (4.7)
 7. **Evacuation**: state, destination check, test run, Evacuate Now, settings
@@ -149,7 +149,7 @@ When a restart is needed after package updates, a notice appears at the top of t
 ### 4.3 What PulseGuard watches
 
 - **Drives**: SMART every hour (every 5 minutes while something is wrong): SSD life left, bad sectors, temperature, the SMART verdict, NVMe warnings and spare area. USB drives are watched too.
-- **Kernel log**: drive read/write errors, file systems switched to read-only, SATA link resets, UAS aborts and resets of USB drives, CPU/memory hardware errors, USB over-current, firmware that failed to load. Read as they happen and judged at the next check (every 30 seconds).
+- **Kernel log**: drive read/write errors, file systems switched to read-only, SATA link resets, UAS aborts and resets of USB drives, CPU/memory hardware errors, USB over-current, firmware that failed to load, drivers that failed to start, USB devices that could not be recognized. Read as they happen and judged at the next check (every 30 seconds).
 - **Power and temperature** (every 30 seconds): battery charge, health, temperature and voltage, AC power, CPU and GPU temperatures, fan speeds, CPU thermal throttle events, voltage alarms.
 - **History**: unexpected power-offs (30 days), SSD life forecast, growing cable errors (SMART 199), sudden battery drops.
 - **At start-up**: whether the motherboard clock went back in time (flat CMOS battery).
@@ -157,7 +157,9 @@ When a restart is needed after package updates, a notice appears at the top of t
 - **Free space**: on file systems of writable disks (every 30 seconds).
 - **Restart needed** (every 10 minutes): the apt and zypper markers, `needs-restarting -r` on Fedora and RHEL, a change to a newer kernel.
 
-Devices without a driver are not a fault: they are listed on the PC-wide checks page and do not lower the score.
+Devices that are not working are notified but do not lower the score: devices with no driver, devices whose driver failed to start, and USB devices that were plugged in but could not be recognized. PCI, USB, i2c, HID and SDIO devices are checked every 30 seconds; Details show the matching driver, the error number and any firmware that could not be loaded.
+
+Devices whose driver you turned off, devices a loaded driver did not take, and devices that apps use directly, such as fingerprint sensors, are not notified; they are shown in gray on the PC-wide checks page. A device you decide to leave as it is can be taken out of the notifications with **Don't notify** on the PC-wide checks page, `pulseguard device mute <key>`, or Devices not notified in the TUI settings. The key is an ID such as `138a:003f` (vendor:product), or the USB port of a device that could not be recognized (`usb 1-4`). It stays in the list, and **Notify again** puts it back.
 
 ### 4.4 Setting up emergency evacuation
 

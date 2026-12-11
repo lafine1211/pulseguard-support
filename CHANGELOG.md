@@ -6,6 +6,14 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.13 (2026-12-12)
+
+- Devices that are not working are now notified: devices with no driver, devices whose driver failed to start, and USB devices that were plugged in but could not be recognized. PCI, USB, i2c, HID and SDIO devices are checked. Details name the matching driver, the error number and any firmware that could not be loaded. The score is not lowered.
+- A device whose matching driver exists but is not loaded (for example, an unsigned driver refused by Secure Boot) is also reported. The matching driver is looked up in the running kernel's modules.alias.
+- Devices whose driver you turned off, devices a loaded driver did not take, and devices that apps use directly, such as fingerprint sensors, are not notified; they are shown in gray on the System page.
+- A device you decide to leave as it is can be taken out of the notifications with Don't notify on the GUI's System page, `pulseguard device mute <key>`, or Devices not notified in the TUI settings, and put back the same way. It stays in the list.
+- `pulseguard status` and the TUI now also list the devices that are not notified and firmware that could not be loaded.
+
 ## 0.2.12 (2026-12-11)
 
 - Read/write errors on an external USB drive whose own SMART is healthy are now reported as "the connection (the case's bridge chip, the cable or the power) is the more likely cause", with steps to check the cable, the port and the case in that order. With SMART errors, or when SMART cannot be read through the case, the notice stays "an external drive reports read/write errors".
