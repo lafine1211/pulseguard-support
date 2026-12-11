@@ -149,7 +149,7 @@ When a restart is needed after package updates, a notice appears at the top of t
 ### 4.3 What PulseGuard watches
 
 - **Drives**: SMART every hour (every 5 minutes while something is wrong): SSD life left, bad sectors, temperature, the SMART verdict, NVMe warnings and spare area. USB drives are watched too.
-- **Kernel log**: drive read/write errors, file systems switched to read-only, SATA link resets, CPU/memory hardware errors, USB over-current, firmware that failed to load. Read as they happen and judged at the next check (every 30 seconds).
+- **Kernel log**: drive read/write errors, file systems switched to read-only, SATA link resets, UAS aborts and resets of USB drives, CPU/memory hardware errors, USB over-current, firmware that failed to load. Read as they happen and judged at the next check (every 30 seconds).
 - **Power and temperature** (every 30 seconds): battery charge, health, temperature and voltage, AC power, CPU and GPU temperatures, fan speeds, CPU thermal throttle events, voltage alarms.
 - **History**: unexpected power-offs (30 days), SSD life forecast, growing cable errors (SMART 199), sudden battery drops.
 - **At start-up**: whether the motherboard clock went back in time (flat CMOS battery).
@@ -193,6 +193,8 @@ The Protection page also sets the check intervals (power and temperature in seco
 The Parts page shows the model, CPU, memory type, free slots and maximum, drive interface and size, battery model and design capacity, graphics and network. **Copy** puts the list on the clipboard. Serial numbers are left out.
 
 The Dashboard's advice also says what to look at when replacing. Growing cable errors, for example, point to a SATA cable, not the disk; a clock that goes back points to the motherboard's coin cell (usually a CR2032).
+
+For external USB drives, a failing drive and a bad connection are told apart. When a drive reports read/write errors but its own SMART is healthy, the notice says the connection (the case's bridge chip, the cable or the power) is the more likely cause, with steps to check the cable, the port and the case in that order. When the UAS driver keeps aborting and resetting a drive, it is reported as a known incompatibility of some USB-SATA bridge chips; Details show the bridge's USB ID and the line to write to `/etc/modprobe.d/disable-uas.conf` (`options usb-storage quirks=<USB ID>:u`). Rebuild the initramfs and reboot afterwards. PulseGuard does not change the setting.
 
 ### 4.7 Notifications off this PC
 

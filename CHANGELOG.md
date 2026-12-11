@@ -6,6 +6,11 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.12 (2026-12-11)
+
+- Read/write errors on an external USB drive whose own SMART is healthy are now reported as "the connection (the case's bridge chip, the cable or the power) is the more likely cause", with steps to check the cable, the port and the case in that order. With SMART errors, or when SMART cannot be read through the case, the notice stays "an external drive reports read/write errors".
+- When the UAS driver keeps aborting and resetting a USB drive, it is now reported as a known incompatibility of some USB-SATA bridge chips. Details show the bridge's USB ID and the `usb-storage` quirks line to write under `/etc/modprobe.d/`. PulseGuard does not change the setting.
+
 ## 0.2.11 (2026-12-10)
 
 - Fixed ntfy notifications that did not arrive when the text was long. ntfy treats a message over 4096 bytes as an attachment: a server without attachments refused it, and ntfy.sh delivered the text as a file. Now the lines that fit in 4096 bytes are sent, followed by "…". The same applies to the webhook with Webhook format set to text.
