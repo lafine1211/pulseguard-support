@@ -6,6 +6,17 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.14 (2026-12-12)
+
+- Apple SSDs (such as the APPLE SSD TS128E) were wrongly reported as 0% life left and in need of replacement. These drives keep their wear count in attribute 173, and the value of attribute 177 is always 0, which was read as life. Where attribute 173 exists, attribute 177 is no longer read as life.
+- PulseGuard does not read a life value from a hard disk, so the life line is no longer shown for it. It used to show the default "100% life left" like an SSD (CLI, TUI and the GUI's System page). A hard disk is still judged by its SMART result and its error counts.
+- Signs of a failing drive are now reported. When sectors waiting to be reallocated (197), sectors the drive could not correct (198), reads it could not correct (187) or spin-up retries (10) are above 0, or reallocated sectors (5) reach 4, PulseGuard shows a notice and lowers the score by 25. Until now it told you only when these rose within 24 hours; it now also tells you when they stay, because they often appear before a failure. This applies to both HDDs and SSDs. No signs does not mean the drive will not fail.
+- SD cards and eMMC are now checked. For eMMC, PulseGuard shows the life the chip reports, with a notice at 80% used and a critical state at 95%, the same limits as an SSD. A plain SD card reports no wear value, so its life is shown as "cannot be read". Read and write failures of an SD card (mmcblk errors in the kernel log) are counted as disk I/O errors.
+- The companion function of a graphics chip (for example 00:02.1) is no longer reported as a device without a driver. When function 0 of the same slot has its driver, the companion function needs none.
+- After an update, a pulseguard-app that was left running could keep showing the old version. An update now closes the running pulseguard-app, and the next start runs the new version.
+- Notices for devices that are not working now say "This notice does not assess wear or condition, so it is not counted in the score."
+- The USB line on the System page now also shows the most disconnects of one device in 24 hours. The notice still follows the last hour only, so a recurring disconnect stays visible after the notice has gone.
+
 ## 0.2.13 (2026-12-12)
 
 - Devices that are not working are now notified: devices with no driver, devices whose driver failed to start, and USB devices that were plugged in but could not be recognized. PCI, USB, i2c, HID and SDIO devices are checked. Details name the matching driver, the error number and any firmware that could not be loaded. The score is not lowered.

@@ -148,7 +148,7 @@ When a restart is needed after package updates, a notice appears at the top of t
 
 ### 4.3 What PulseGuard watches
 
-- **Drives**: SMART every hour (every 5 minutes while something is wrong): SSD life left, bad sectors, temperature, the SMART verdict, NVMe warnings and spare area. USB drives are watched too.
+- **Drives**: SMART every hour (every 5 minutes while something is wrong): SSD life left, bad sectors, temperature, the SMART verdict, NVMe warnings and spare area. Signs of a failing HDD or SSD (sectors waiting to be reallocated, sectors or reads the drive could not correct, and the like). USB drives are watched too. For SD cards and eMMC, the life an eMMC chip reports and read/write errors; a plain SD card does not report its life.
 - **Kernel log**: drive read/write errors, file systems switched to read-only, SATA link resets, UAS aborts and resets of USB drives, CPU/memory hardware errors, USB over-current, firmware that failed to load, drivers that failed to start, USB devices that could not be recognized. Read as they happen and judged at the next check (every 30 seconds).
 - **Power and temperature** (every 30 seconds): battery charge, health, temperature and voltage, AC power, CPU and GPU temperatures, fan speeds, CPU thermal throttle events, voltage alarms.
 - **History**: unexpected power-offs (30 days), SSD life forecast, growing cable errors (SMART 199), sudden battery drops.
