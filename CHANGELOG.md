@@ -6,6 +6,15 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.18 (2026-12-12)
+
+- The low disk space notice now shows free space in GiB from 1 GiB and in TiB from 1 TiB, with one decimal. It used to show MB, such as "10048 MB free", which looked like plenty of room. Below 1 GiB it still shows MB.
+- On a PC with 8 GB of memory or less that does not use memory compression (zram or zswap), PulseGuard now suggests zram in a notice. The score is not lowered. Once zram is in use, the notice goes away by itself.
+- The deb package now recommends zram-tools (Recommends). Installing PulseGuard with apt installs zram-tools too. It is not installed on a PC that already uses zram another way (systemd-zram-generator, zram-config).
+- On a PC whose kernel has no zram module (a minimal cloud kernel, for example), zram cannot be used even with zram-tools installed. PulseGuard then shows a notice that says how to install the missing modules (linux-modules-extra).
+- zram-tools makes a zram of only 256 MiB unless told otherwise. When /etc/default/zramswap sets no size, the deb package lets zram use up to half of the memory. zram uses memory only for what it holds, compressed. /etc/default/zramswap is not changed, and a size you have already set is used as it is. Removing PulseGuard returns zram to zram-tools' own size.
+- On a PC with 8 GB of memory or less, when zram is smaller than a quarter of the memory, PulseGuard shows a notice that says how to change the setting.
+
 ## 0.2.17 (2026-12-12)
 
 - When no drive has a life value (only hard disks or Apple SSDs), the summary line showed the default "100% life left". The summary line in the CLI, TUI and GUI now says the life cannot be read.
