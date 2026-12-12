@@ -6,6 +6,13 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.16 (2026-12-12)
+
+- Apple SSDs (APPLE SSD TS128E) were still reported as 0% life left in 0.2.15. On an Apple SSD, the attributes other SSDs use for life (177, 202, 231 and 233) are no longer read as life. Its life is shown as "cannot be read", and the drive is judged by signs such as sectors waiting to be reallocated and reads it could not correct.
+- Old hard disks for which smartctl reports no rotation rate (such as the TOSHIBA MK1034GSX) showed "100% life left" like an SSD. When there is no rotation rate, PulseGuard now tells a hard disk by the kernel's flag (/sys/block/<disk>/queue/rotational). This is not used for disks attached over USB.
+- A drive from which no life value could be read now shows its life as "cannot be read" instead of the default "100% life left".
+- For drives that report no temperature (such as eMMC), the CLI and TUI now show "--" instead of 0°C.
+
 ## 0.2.15 (2026-12-12)
 
 - The settings file /etc/pulseguard/config.toml is no longer managed as a configuration file of the deb package. An update no longer asks whether to replace it and never changes it. A fresh install creates it from the documented example (/usr/share/doc/pulseguard/config.example.toml). Settings that are not in the file use the program's defaults. `apt purge` removes the file too.
