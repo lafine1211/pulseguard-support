@@ -306,7 +306,7 @@ pulseguard --version
 
 ## 7. Configuration File (`/etc/pulseguard/config.toml`)
 
-PulseGuard runs with default values when the file does not exist. Changes made in the GUI or with `pulseguard config set` are saved to this file. After editing it by hand, run `sudo systemctl reload pulseguard`. A file with a syntax error leaves the previous settings in use, and the GUI and `pulseguard doctor` show the line.
+PulseGuard runs with default values when the file does not exist. A package update does not replace this file and does not ask about it (the deb, from 0.2.15). Changes made in the GUI or with `pulseguard config set` are saved to this file. After editing it by hand, run `sudo systemctl reload pulseguard`. A file with a syntax error leaves the previous settings in use, and the GUI and `pulseguard doctor` show the line.
 
 ```toml
 [general]

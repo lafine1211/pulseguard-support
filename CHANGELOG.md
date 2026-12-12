@@ -6,6 +6,10 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.15 (2026-12-12)
+
+- The settings file /etc/pulseguard/config.toml is no longer managed as a configuration file of the deb package. An update no longer asks whether to replace it and never changes it. A fresh install creates it from the documented example (/usr/share/doc/pulseguard/config.example.toml). Settings that are not in the file use the program's defaults. `apt purge` removes the file too.
+
 ## 0.2.14 (2026-12-12)
 
 - Apple SSDs (such as the APPLE SSD TS128E) were wrongly reported as 0% life left and in need of replacement. These drives keep their wear count in attribute 173, and the value of attribute 177 is always 0, which was read as life. Where attribute 173 exists, attribute 177 is no longer read as life.

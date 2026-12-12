@@ -306,7 +306,7 @@ pulseguard --version
 
 ## 7. 設定ファイル (`/etc/pulseguard/config.toml`)
 
-設定ファイルがなくても既定の値で動きます。GUI と `pulseguard config set` で変えた内容はこのファイルに保存されます。手で書き換えたときは `sudo systemctl reload pulseguard` で読み直します。書き間違いがあると、前の設定のまま動き、GUI と `pulseguard doctor` にその行を出します。
+設定ファイルがなくても既定の値で動きます。パッケージの更新で、このファイルが置き換わることはなく、置き換えの確認も出ません (deb は 0.2.15 から)。GUI と `pulseguard config set` で変えた内容はこのファイルに保存されます。手で書き換えたときは `sudo systemctl reload pulseguard` で読み直します。書き間違いがあると、前の設定のまま動き、GUI と `pulseguard doctor` にその行を出します。
 
 ```toml
 [general]
