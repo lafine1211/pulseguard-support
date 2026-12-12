@@ -6,6 +6,13 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.17 (2026-12-12)
+
+- When no drive has a life value (only hard disks or Apple SSDs), the summary line showed the default "100% life left". The summary line in the CLI, TUI and GUI now says the life cannot be read.
+- When no drive could be read at all, PulseGuard now reads them again a minute later instead of waiting for the next reading (usually an hour later). Drives no longer stay "not monitored" for a long time, for example right after an update. The reason is written to the daemon's log.
+- When reading one drive fails, the results of the other drives are kept.
+- Whether smartctl can be used is now checked every time the drives are read, not only when the daemon starts.
+
 ## 0.2.16 (2026-12-12)
 
 - Apple SSDs (APPLE SSD TS128E) were still reported as 0% life left in 0.2.15. On an Apple SSD, the attributes other SSDs use for life (177, 202, 231 and 233) are no longer read as life. Its life is shown as "cannot be read", and the drive is judged by signs such as sectors waiting to be reallocated and reads it could not correct.
