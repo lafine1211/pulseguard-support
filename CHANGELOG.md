@@ -6,6 +6,10 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.20 (2026-12-13)
+
+- The life left on an eMMC chip is now shown as a range, such as "90-100% life left". An eMMC chip reports how much it has been used only in 10% steps, and PulseGuard showed only the lower value, so even a nearly new chip showed "90% life left". The score and the judgment still use the lower value.
+
 ## 0.2.19 (2026-12-13)
 
 - On a device whose only drives report no temperature (SD cards or eMMC), the summary line showed "max 0°C". The summary line in the CLI, TUI and GUI now shows "--", as the drive rows do.
