@@ -6,6 +6,10 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.19 (2026-12-13)
+
+- On a device whose only drives report no temperature (SD cards or eMMC), the summary line showed "max 0°C". The summary line in the CLI, TUI and GUI now shows "--", as the drive rows do.
+
 ## 0.2.18 (2026-12-12)
 
 - The low disk space notice now shows free space in GiB from 1 GiB and in TiB from 1 TiB, with one decimal. It used to show MB, such as "10048 MB free", which looked like plenty of room. Below 1 GiB it still shows MB.
