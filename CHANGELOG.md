@@ -6,6 +6,11 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.22 (2026-12-14)
+
+- When a restart gave the drives each other's names (sda, sdb and so on), sectors reallocated long before could be counted as "increased in 24 hours" and pull the score down hard. Counts are now compared with the same drive's earlier ones, by model and serial number.
+- When CRC errors rise on a drive connected over USB, the advice is now to replace the case or the USB adapter instead of a SATA cable. These errors happen between the disk and the adapter inside its case.
+
 ## 0.2.21 (2026-12-14)
 
 - Webhook format has a new value, auto, which is now the default: plain text to an ntfy URL and JSON to every other receiver, as RoamSwitch Server and Sensor do. A json or text already in the settings file is kept.

@@ -195,7 +195,7 @@ The Protection page also sets the check intervals (power and temperature in seco
 
 The Parts page shows the model, CPU, memory type, free slots and maximum, drive interface and size, battery model and design capacity, graphics and network. **Copy** puts the list on the clipboard. Serial numbers are left out.
 
-The Dashboard's advice also says what to look at when replacing. Growing cable errors, for example, point to a SATA cable, not the disk; a clock that goes back points to the motherboard's coin cell (usually a CR2032).
+The Dashboard's advice also says what to look at when replacing. Growing cable errors, for example, point to a SATA cable, not the disk (on a drive connected over USB, to its case or USB adapter); a clock that goes back points to the motherboard's coin cell (usually a CR2032).
 
 For external USB drives, a failing drive and a bad connection are told apart. When a drive reports read/write errors but its own SMART is healthy, the notice says the connection (the case's bridge chip, the cable or the power) is the more likely cause, with steps to check the cable, the port and the case in that order. When the UAS driver keeps aborting and resetting a drive, it is reported as a known incompatibility of some USB-SATA bridge chips; Details show the bridge's USB ID and the line to write to `/etc/modprobe.d/disable-uas.conf` (`options usb-storage quirks=<USB ID>:u`). Rebuild the initramfs and reboot afterwards. PulseGuard does not change the setting.
 
