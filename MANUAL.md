@@ -209,7 +209,7 @@ On a PC without a screen (a home server, say), desktop notifications reach nobod
 
 **What to send** chooses warning and critical, or critical only. **Send a test** checks the channels (as does `pulseguard notify test`). Passwords and URLs are kept in `/etc/pulseguard/notify.toml`, readable by root only, never in `config.toml`. Users outside the `pulseguard` group do not see the current values; enter only what you want to change and save, and the rest stays as it is.
 
-On a PC where RoamSwitch Server runs, state changes arrive through RoamSwitch Server's channels, so PulseGuard does not send them; the channels set here get only restart notices and tests.
+On a PC where RoamSwitch Server (2.8.16 or later) runs and PulseGuard can confirm that the Server will deliver, state changes arrive through RoamSwitch Server's channels, so PulseGuard does not send them to channels of the same kind. Channel kinds the Server lacks, the hourly reminders while a critical state lasts, restart notices and tests are still sent by PulseGuard. When the Server has no channel, is in a maintenance window, or its state cannot be confirmed, PulseGuard sends them itself. Which of the two is sending right now is shown on this page, in the TUI notification settings and by `pulseguard status`.
 
 ### 4.8 Testing the drives and memory
 

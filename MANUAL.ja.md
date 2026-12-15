@@ -209,7 +209,7 @@ USB の外付けディスクでは、ディスクの故障と接続の問題を�
 
 **送る内容** で「注意と危険」か「危険だけ」を選びます。**テスト送信** で届くかを確かめられます（`pulseguard notify test` も同じ）。パスワードや URL は root だけが読める `/etc/pulseguard/notify.toml` に置き、`config.toml` には書きません。`pulseguard` グループに入っていない人の画面では、今の値は出ません。変えたい項目だけを入力して保存すると、ほかの項目は今の値のまま残ります。
 
-RoamSwitch Server が動いている PC では、状態の変化は RoamSwitch Server の通知先から届くので、PulseGuard からは送りません。再起動の知らせとテストだけを送ります。
+RoamSwitch Server (2.8.16 以降) が動いている PC で、Server が通知先へ確かに届けると確かめられたときは、状態の変化は RoamSwitch Server の通知先から届くので、同じ種類の通知先へは PulseGuard から送りません。Server にない種類の通知先、重大な状態が続くときの 1 時間ごとの再通知、再起動の知らせとテストは、PulseGuard が送ります。Server に通知先がない、メンテナンス期間中、Server の状況を確かめられないときは、PulseGuard が自分で送ります。いまどちらが送っているかは、このページ、TUI の通知の設定、`pulseguard status` に表示されます。
 
 ### 4.8 ディスクとメモリを検査する
 

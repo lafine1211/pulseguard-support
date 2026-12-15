@@ -6,6 +6,11 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.23 (2026-12-15)
+
+- When RoamSwitch Server runs on the same PC, PulseGuard now holds back its own external notifications only when it can confirm that the Server will deliver them to its channels. Before, the Server process merely running was enough, so when the Server had no channel or was in a maintenance window, state changes reached no external channel. Channel kinds the Server lacks are still sent by PulseGuard. The check needs RoamSwitch Server 2.8.16 or later; next to an older Server, PulseGuard sends them itself.
+- The notifications page, the TUI notification settings and `pulseguard status` show in one sentence which of the two is sending externally right now.
+
 ## 0.2.22 (2026-12-14)
 
 - When a restart gave the drives each other's names (sda, sdb and so on), sectors reallocated long before could be counted as "increased in 24 hours" and pull the score down hard. Counts are now compared with the same drive's earlier ones, by model and serial number.
