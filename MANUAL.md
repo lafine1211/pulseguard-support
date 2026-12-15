@@ -211,6 +211,8 @@ On a PC without a screen (a home server, say), desktop notifications reach nobod
 
 On a PC where RoamSwitch Server (2.8.16 or later) runs and PulseGuard can confirm that the Server will deliver, state changes arrive through RoamSwitch Server's channels, so PulseGuard does not send them to channels of the same kind. Channel kinds the Server lacks, the hourly reminders while a critical state lasts, restart notices and tests are still sent by PulseGuard. When the Server has no channel, is in a maintenance window, or its state cannot be confirmed, PulseGuard sends them itself. Which of the two is sending right now is shown on this page, in the TUI notification settings and by `pulseguard status`.
 
+With RoamSwitch Server 2.8.17 or later, PulseGuard asks the notification coordinator that comes with the Server (roamswitch-notify-hub) which of the two sends, before sending. The same disk failure warning and the same state change then arrive only once per kind of channel. When the coordinator is not running or does not answer, PulseGuard sends them itself.
+
 ### 4.8 Testing the drives and memory
 
 **The drives' own test (SMART self-test)**: the drive reads its own surface. By default a short test (1-2 minutes) runs every week; the Protection page can add a long test every month. A long test takes hours on a large hard disk and slows it a little meanwhile. Nothing starts on battery power. A fault found by the test is critical. Start one by hand with the buttons on the Storage page or `pulseguard selftest /dev/sda`. Some drives do not support self-tests.

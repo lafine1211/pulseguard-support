@@ -6,6 +6,10 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.24 (2026-12-16)
+
+- With RoamSwitch Server 2.8.17 or later on the same PC, the same disk failure warning and the same PulseGuard state change are no longer sent twice to the same kind of channel. Before sending, PulseGuard asks the notification coordinator that comes with the Server (roamswitch-notify-hub) which of the two sends it. When the coordinator is not running or does not answer, PulseGuard sends them itself, as before.
+
 ## 0.2.23 (2026-12-15)
 
 - When RoamSwitch Server runs on the same PC, PulseGuard now holds back its own external notifications only when it can confirm that the Server will deliver them to its channels. Before, the Server process merely running was enough, so when the Server had no channel or was in a maintenance window, state changes reached no external channel. Channel kinds the Server lacks are still sent by PulseGuard. The check needs RoamSwitch Server 2.8.16 or later; next to an older Server, PulseGuard sends them itself.
