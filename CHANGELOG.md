@@ -6,6 +6,10 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.27 (2026-12-16)
+
+- When the ntfy URL turned templating on in its query (tpl or template), ntfy refused the webhook notifications (http 400, "message body must be JSON if templating is enabled"). With webhook_format at its default, auto, such a URL now gets JSON. An ntfy URL without templating still gets plain text.
+
 ## 0.2.26 (2026-12-16)
 
 - When RoamSwitch Server 2.8.22 or later or RoamSwitch Sensor 1.0.19 or later on the same PC reports an abnormal exit, an unreachable gateway or similar, its notice can now list the disk and memory problems PulseGuard recorded shortly before (a file system that became read-only, memory errors, disk read/write errors) as possible causes. PulseGuard records them with the notification coordinator that comes with the Server (roamswitch-notify-hub) when they newly appear, whatever the notification settings; without the coordinator it does nothing.

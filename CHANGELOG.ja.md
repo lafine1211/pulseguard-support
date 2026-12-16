@@ -6,6 +6,10 @@ PulseGuard のユーザー向け変更履歴です。
 
 ---
 
+## 0.2.27 (2026-12-16)
+
+- ntfy の URL に、問い合わせでテンプレート (tpl や template) を有効にした形を設定しているとき、Webhook の通知が ntfy に拒まれていました (http 400、"message body must be JSON if templating is enabled")。webhook_format が既定の auto のときは、こうした URL には JSON で送るようにしました。テンプレートを使わない ntfy の URL には、これまでどおり平文で送ります。
+
 ## 0.2.26 (2026-12-16)
 
 - 同じ PC の RoamSwitch Server 2.8.22 以降と RoamSwitch Sensor 1.0.19 以降が、異常終了やゲートウェイの不通などを知らせるとき、PulseGuard がその少し前に記録したディスクとメモリの異常 (ファイルシステムの読み取り専用化、メモリのエラー、ディスクの読み書きのエラー) を、原因の候補として通知に並べられるようにしました。PulseGuard は、これらが新しく現れたときに、Server に入っている通知の調整役 (roamswitch-notify-hub) に記録します。通知の設定によらず記録し、調整役がないときは何もしません。
