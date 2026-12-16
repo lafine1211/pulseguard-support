@@ -6,6 +6,10 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.26 (2026-12-16)
+
+- When RoamSwitch Server 2.8.22 or later or RoamSwitch Sensor 1.0.19 or later on the same PC reports an abnormal exit, an unreachable gateway or similar, its notice can now list the disk and memory problems PulseGuard recorded shortly before (a file system that became read-only, memory errors, disk read/write errors) as possible causes. PulseGuard records them with the notification coordinator that comes with the Server (roamswitch-notify-hub) when they newly appear, whatever the notification settings; without the coordinator it does nothing.
+
 ## 0.2.25 (2026-12-16)
 
 - With RoamSwitch Server 2.8.21 or later on the same PC, PulseGuard's alerts can be sent through the Server's channels (webhook, ntfy, Telegram, LINE), including the Server's retries. Channel kinds the Server cannot send, and email, are still sent by PulseGuard. When the Server is stopped or older, PulseGuard sends everything itself, as before.

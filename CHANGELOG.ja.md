@@ -6,6 +6,10 @@ PulseGuard のユーザー向け変更履歴です。
 
 ---
 
+## 0.2.26 (2026-12-16)
+
+- 同じ PC の RoamSwitch Server 2.8.22 以降と RoamSwitch Sensor 1.0.19 以降が、異常終了やゲートウェイの不通などを知らせるとき、PulseGuard がその少し前に記録したディスクとメモリの異常 (ファイルシステムの読み取り専用化、メモリのエラー、ディスクの読み書きのエラー) を、原因の候補として通知に並べられるようにしました。PulseGuard は、これらが新しく現れたときに、Server に入っている通知の調整役 (roamswitch-notify-hub) に記録します。通知の設定によらず記録し、調整役がないときは何もしません。
+
 ## 0.2.25 (2026-12-16)
 
 - 同じ PC で RoamSwitch Server 2.8.21 以降が動いているとき、PulseGuard の通知を、Server の通知先 (Webhook、ntfy、Telegram、LINE) から送ってもらえるようにしました。Server の再送の仕組みも使われます。Server が送れない種類の通知先と E メールは、PulseGuard が自分で送ります。Server が止まっているときや古い版のときは、これまでどおり PulseGuard が自分で送ります。

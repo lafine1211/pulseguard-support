@@ -215,6 +215,8 @@ With RoamSwitch Server 2.8.17 or later, PulseGuard asks the notification coordin
 
 With RoamSwitch Server 2.8.21 or later, PulseGuard's alerts can be sent through the Server's channels (webhook, ntfy, Telegram, LINE). When one does not arrive, the Server's retry mechanism sends it again. Channel kinds the Server cannot send, and email, are sent by PulseGuard itself. When the Server is stopped or is 2.8.20 or earlier, PulseGuard sends everything itself, as before.
 
+When RoamSwitch Server 2.8.22 or later or RoamSwitch Sensor 1.0.19 or later reports an abnormal exit, an unreachable gateway or similar, its notice lists the disk and memory problems PulseGuard recorded shortly before (a file system that became read-only, memory errors, disk read/write errors) as possible causes. PulseGuard records them with the coordinator when they newly appear, whatever the notification settings. Without the coordinator nothing is recorded.
+
 ### 4.8 Testing the drives and memory
 
 **The drives' own test (SMART self-test)**: the drive reads its own surface. By default a short test (1-2 minutes) runs every week; the Protection page can add a long test every month. A long test takes hours on a large hard disk and slows it a little meanwhile. Nothing starts on battery power. A fault found by the test is critical. Start one by hand with the buttons on the Storage page or `pulseguard selftest /dev/sda`. Some drives do not support self-tests.
