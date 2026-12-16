@@ -6,6 +6,12 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.25 (2026-12-16)
+
+- With RoamSwitch Server 2.8.21 or later on the same PC, PulseGuard's alerts can be sent through the Server's channels (webhook, ntfy, Telegram, LINE), including the Server's retries. Channel kinds the Server cannot send, and email, are still sent by PulseGuard. When the Server is stopped or older, PulseGuard sends everything itself, as before.
+- Reading the settings as a member of the pulseguard group no longer returns the notification password, tokens and webhook URL in the clear. Callers other than root get URLs down to the destination host and "***" for passwords and tokens.
+- A message to ntfy whose body was exactly at the size limit could be refused by an ntfy server that does not accept attachments. Fixed.
+
 ## 0.2.24 (2026-12-16)
 
 - With RoamSwitch Server 2.8.17 or later on the same PC, the same disk failure warning and the same PulseGuard state change are no longer sent twice to the same kind of channel. Before sending, PulseGuard asks the notification coordinator that comes with the Server (roamswitch-notify-hub) which of the two sends it. When the coordinator is not running or does not answer, PulseGuard sends them itself, as before.

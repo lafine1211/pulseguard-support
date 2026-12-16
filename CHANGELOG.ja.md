@@ -6,6 +6,12 @@ PulseGuard のユーザー向け変更履歴です。
 
 ---
 
+## 0.2.25 (2026-12-16)
+
+- 同じ PC で RoamSwitch Server 2.8.21 以降が動いているとき、PulseGuard の通知を、Server の通知先 (Webhook、ntfy、Telegram、LINE) から送ってもらえるようにしました。Server の再送の仕組みも使われます。Server が送れない種類の通知先と E メールは、PulseGuard が自分で送ります。Server が止まっているときや古い版のときは、これまでどおり PulseGuard が自分で送ります。
+- PulseGuard のグループ (pulseguard) の利用者が設定を読むとき、通知先のパスワード、トークン、Webhook の URL が、伏せずにそのまま返っていたのを直しました。root 以外には、URL は送り先のホスト名まで、パスワードとトークンは「***」で返します。
+- ntfy に送る本文がちょうど上限の大きさのとき、添付ファイルを受け付けない ntfy サーバーに拒否されることがあったのを直しました。
+
 ## 0.2.24 (2026-12-16)
 
 - 同じ PC で RoamSwitch Server 2.8.17 以降が動いているとき、同じディスクの故障の兆しと PulseGuard の状態の変化を、同じ種類の通知先へ 2 回送らないようにしました。送る前に、Server に入っている通知の調整役 (roamswitch-notify-hub) に、どちらが送るかを確かめます。調整役が動いていないときや答えないときは、これまでどおり PulseGuard が自分で送ります。

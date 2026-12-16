@@ -207,11 +207,13 @@ On a PC without a screen (a home server, say), desktop notifications reach nobod
 - **Webhook**: the state and reasons are POSTed. With **Webhook format** set to auto (the default) they are sent as plain text to an ntfy URL and as JSON to every other receiver; with json they are sent as JSON; with text, only the title and the reasons are sent as plain text.
 - **E-mail**: the SMTP server (`smtps://server:465` or `smtp://server:587`), from and to addresses, user name and password. Nothing is sent to a server that cannot encrypt.
 
-**What to send** chooses warning and critical, or critical only. **Send a test** checks the channels (as does `pulseguard notify test`). Passwords and URLs are kept in `/etc/pulseguard/notify.toml`, readable by root only, never in `config.toml`. Users outside the `pulseguard` group do not see the current values; enter only what you want to change and save, and the rest stays as it is.
+**What to send** chooses warning and critical, or critical only. **Send a test** checks the channels (as does `pulseguard notify test`). Passwords and URLs are kept in `/etc/pulseguard/notify.toml`, readable by root only, never in `config.toml`. Users outside the `pulseguard` group do not see the current values. Members of the group see passwords and tokens as "***" and URLs only down to the destination host; only root can read them in full. enter only what you want to change and save, and the rest stays as it is.
 
 On a PC where RoamSwitch Server (2.8.16 or later) runs and PulseGuard can confirm that the Server will deliver, state changes arrive through RoamSwitch Server's channels, so PulseGuard does not send them to channels of the same kind. Channel kinds the Server lacks, the hourly reminders while a critical state lasts, restart notices and tests are still sent by PulseGuard. When the Server has no channel, is in a maintenance window, or its state cannot be confirmed, PulseGuard sends them itself. Which of the two is sending right now is shown on this page, in the TUI notification settings and by `pulseguard status`.
 
 With RoamSwitch Server 2.8.17 or later, PulseGuard asks the notification coordinator that comes with the Server (roamswitch-notify-hub) which of the two sends, before sending. The same disk failure warning and the same state change then arrive only once per kind of channel. When the coordinator is not running or does not answer, PulseGuard sends them itself.
+
+With RoamSwitch Server 2.8.21 or later, PulseGuard's alerts can be sent through the Server's channels (webhook, ntfy, Telegram, LINE). When one does not arrive, the Server's retry mechanism sends it again. Channel kinds the Server cannot send, and email, are sent by PulseGuard itself. When the Server is stopped or is 2.8.20 or earlier, PulseGuard sends everything itself, as before.
 
 ### 4.8 Testing the drives and memory
 
