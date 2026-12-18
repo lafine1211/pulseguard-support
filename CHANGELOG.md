@@ -6,6 +6,10 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.28 (2026-12-18)
+
+- Fixed a panic ("failed printing to stdout: Broken pipe") when the output goes into a pipe whose reader closes first, as in `pulseguard status | head -3`. The command now ends quietly, like other commands.
+
 ## 0.2.27 (2026-12-16)
 
 - When the ntfy URL turned templating on in its query (tpl or template), ntfy refused the webhook notifications (http 400, "message body must be JSON if templating is enabled"). With webhook_format at its default, auto, such a URL now gets JSON. An ntfy URL without templating still gets plain text.

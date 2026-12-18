@@ -6,6 +6,10 @@ PulseGuard のユーザー向け変更履歴です。
 
 ---
 
+## 0.2.28 (2026-12-18)
+
+- `pulseguard status | head -3` のように、読む側が先に閉じるパイプへ出力したとき、「failed printing to stdout: Broken pipe」と panic していたのを直しました。ほかのコマンドと同じく、何も表示せずに終わります。
+
 ## 0.2.27 (2026-12-16)
 
 - ntfy の URL に、問い合わせでテンプレート (tpl や template) を有効にした形を設定しているとき、Webhook の通知が ntfy に拒まれていました (http 400、"message body must be JSON if templating is enabled")。webhook_format が既定の auto のときは、こうした URL には JSON で送るようにしました。テンプレートを使わない ntfy の URL には、これまでどおり平文で送ります。
