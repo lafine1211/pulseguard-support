@@ -6,6 +6,10 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.32 (2026-12-20)
+
+- `pulseguard-manager user add` now shows the required length (at least 12 characters) at the password prompt. A password that is too short is refused right after the first entry, and the message says that no account was created. The same goes for two entries that differ and for an account name with characters that cannot be used. These messages follow the shell's language, in 10 languages.
+
 ## 0.2.31 (2026-12-20)
 
 - Fixed PulseGuard Manager refusing to log in from Chrome with "This needs an admin account, or the page was open too long". Because of the page's referrer setting, Chrome sent forms from the page itself with an empty origin, and the manager refused them as forms from another site. Forms from the page now carry their origin. The page still sends no URL to other sites.
