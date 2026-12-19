@@ -6,6 +6,10 @@ PulseGuard のユーザー向け変更履歴です。
 
 ---
 
+## 0.2.30 (2026-12-19)
+
+- `sudo pulseguard manager-access remove --user` で、アカウント `pgmon` を消しても、ホームのフォルダ `/var/lib/pgmon` が残り、「could not be removed」と表示していたのを直しました。アカウントを消したあとに、ホームのフォルダも消します(0.2.29 で、`pgmon` が自分の鍵を書き換えられないようホームを root のものにしたため、`userdel` がホームの削除を断っていました)。
+
 ## 0.2.29 (2026-12-19)
 
 - 新しく **PulseGuard Manager**(パッケージ `pulseguard-manager`)を出しました。何台もの PC の PulseGuard を、1 つの Web ページで見られます。使い方はマニュアルの 9 章にあります。

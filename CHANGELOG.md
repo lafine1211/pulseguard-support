@@ -6,6 +6,10 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.30 (2026-12-19)
+
+- Fixed `sudo pulseguard manager-access remove --user` leaving the home folder `/var/lib/pgmon` behind and saying "could not be removed". The home folder is now removed after the account. (Since 0.2.29 the home belongs to root, so that `pgmon` cannot change its own key, and `userdel` refused to remove it.)
+
 ## 0.2.29 (2026-12-19)
 
 - New: **PulseGuard Manager** (package `pulseguard-manager`) shows the PulseGuard of many PCs on one web page. See section 9 of the manual.
