@@ -6,6 +6,18 @@ PulseGuard のユーザー向け変更履歴です。
 
 ---
 
+## 0.2.29 (2026-12-19)
+
+- 新しく **PulseGuard Manager**(パッケージ `pulseguard-manager`)を出しました。何台もの PC の PulseGuard を、1 つの Web ページで見られます。使い方はマニュアルの 9 章にあります。
+  - 常に動いている Linux の PC 1 台に入れます。各 PC には SSH で問い合わせます。Manager の鍵で動かせるのは `pulseguard report` だけで、各 PC に新しい待ち受けは増えません。
+  - マシン一覧は、自動で更新されるカードで表示します。状態、健康度とその 24 時間の推移、CPU とディスクの温度、ディスクの寿命と寿命の見通し、いちばん重い理由が出ます。各 PC の詳細、状態の変化のイベント、アカウント(管理者と閲覧だけ)の画面もあり、10 言語に対応しています。
+  - 状態の変化は、PulseGuard 本体と同じ通知先(ntfy、Webhook、メール)と、Telegram、LINE に知らせます。
+  - 画面は、既定では 127.0.0.1 だけで待ち受けます。ほかの PC から開くときは、`tailscale serve` か SSH のトンネルを使います。
+- 本体に、Manager のための 2 つのコマンドを足しました。
+  - `pulseguard report`: Manager が読む報告を出します。ドライブのシリアル番号は入れません。
+  - `sudo pulseguard manager-access add|remove|show`: Manager の鍵を、報告を出すことしかできない形で登録、削除、確認します。
+- 通知を送るとき、curl が設定を読む前に終わると、curl のプロセスが残ることがあったのを直しました。
+
 ## 0.2.28 (2026-12-18)
 
 - `pulseguard status | head -3` のように、読む側が先に閉じるパイプへ出力したとき、「failed printing to stdout: Broken pipe」と panic していたのを直しました。ほかのコマンドと同じく、何も表示せずに終わります。

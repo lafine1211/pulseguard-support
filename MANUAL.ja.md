@@ -302,6 +302,12 @@ pulseguard memtest [status|schedule|reboot|cancel]
 pulseguard notify test
 pulseguard usage [--json]
 
+# PulseGuard Manager のための報告と鍵(9 章)
+pulseguard report
+sudo pulseguard manager-access add '<Manager が表示する鍵>'
+sudo pulseguard manager-access remove [--user]
+sudo pulseguard manager-access show
+
 # アップデート確認・バージョン表示
 pulseguard update check [--json]
 pulseguard --version
@@ -353,7 +359,77 @@ exclude = [".cache", "node_modules", "target", ".local/share/Trash"]
 
 ---
 
-## 9. アップデート・アンインストール
+## 9. 複数の PC を 1 画面で見る (PulseGuard Manager)
+
+PulseGuard Manager は、何台もの PC の PulseGuard を 1 つの Web ページで見るための別のパッケージです。常に動いている Linux の PC 1 台に入れます。見たい各 PC には PulseGuard 0.2.29 以降と sshd が要ります。
+
+### 入れる
+
+2 章のリポジトリから入れます。
+
+```bash
+sudo apt install pulseguard-manager      # Ubuntu / Debian
+sudo dnf install pulseguard-manager      # Fedora / RHEL / Alma
+sudo zypper install pulseguard-manager   # openSUSE
+sudo pacman -S pulseguard-manager        # Arch Linux
+```
+
+入れるとサービス `pulseguard-manager` が動き、画面が `http://127.0.0.1:8740` で待ち受けます。
+
+### 使い始める
+
+```bash
+# 1. 画面に入るアカウントを作る(パスワードは 2 回たずねられます)
+sudo -u pulseguard-manager pulseguard-manager user add admin
+
+# 2. 見たい各 PC で動かす 1 行を表示する(画面の「マシンの登録」にも出ます)
+sudo -u pulseguard-manager pulseguard-manager access
+#    表示された行を、各 PC で 1 回実行します:
+#    sudo pulseguard manager-access add 'ssh-ed25519 AAAA... pulseguard-manager@...'
+```
+
+3. 画面の「マシンの登録」で、各 PC の名前、アドレス、SSH のポートを入れます。表示された鍵の指紋が、その PC の `sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` と同じことを確かめてから登録します。
+
+### ほかの PC から開く
+
+画面は、既定ではこの PC の中(127.0.0.1)だけで待ち受けます。ほかの PC のブラウザから開くときは、次のどちらかを使います。
+
+```bash
+# Tailscale を使うとき(この PC で 1 回)
+sudo tailscale serve --bg --https=443 http://127.0.0.1:8740
+
+# SSH のトンネルを使うとき(開く側の PC で)
+ssh -N -L 8740:127.0.0.1:8740 <Manager の PC>
+#   → ブラウザで http://localhost:8740 を開く
+```
+
+### できること
+
+- **マシン一覧**: 1 台ずつカードで表示し、自動で更新します。状態、健康度とその 24 時間の推移、CPU とディスクの温度、ディスクの寿命と寿命の見通し、いちばん重い理由が出ます。表の表示にも切り替えられます。
+- **詳細**: 各 PC の理由と対処、ストレージ、電源、温度、退避の状態、PulseGuard の報告そのもの。
+- **イベント**: 状態が変わった日時の一覧。
+- **通知**: 状態が悪くなったとき、戻ったとき、応答がなくなったとき、SSH の鍵が変わったときに知らせます。通知先は PulseGuard 本体と同じ ntfy、Webhook、メールと、Telegram、LINE です。「設定」で入力して「試しに送る」で確かめられます。
+- **アカウント**: 管理者(マシンの登録と設定の変更ができる)と閲覧だけ。「設定」で足す、変える、消すことができます。
+
+### 安全の設計
+
+- 各 PC には、Manager の鍵でアカウント `pgmon` として SSH で入ります。この鍵で動かせるのは `pulseguard report` だけで、シェル、端末、転送はできません。`pgmon` のホームと鍵のファイルは root のもので、`pgmon` は書き換えられません。
+- 各 PC に新しい待ち受けは増えず、各 PC から外へ送るものも増えません。
+- Manager の画面は、IP アドレス、localhost、Tailscale の名前、この PC の名前、設定した画面のアドレスで開いたときだけ応えます。
+
+### やめる
+
+```bash
+# 各 PC で、Manager の鍵を外す(--user で pgmon のアカウントも消す)
+sudo pulseguard manager-access remove --user
+
+# Manager の PC で
+sudo apt remove pulseguard-manager       # 記録と鍵は /var/lib/pulseguard-manager に残ります
+```
+
+---
+
+## 10. アップデート・アンインストール
 
 ### アップデート
 - **Ubuntu / Debian**: `sudo apt update && sudo apt install --only-upgrade pulseguard`
@@ -377,7 +453,7 @@ sudo pacman -R pulseguard
 
 ---
 
-## 10. 困ったときは
+## 11. 困ったときは
 
 - **画面に「pulseguardd が動いていません」と出る**: `sudo systemctl enable --now pulseguard` を実行します。理由は `sudo journalctl -u pulseguard` で見られます。
 - **ストレージに「ディスクの状態を読めていません」と出る**: `smartmontools` を入れます。仮想マシンではディスクの SMART は読めません。

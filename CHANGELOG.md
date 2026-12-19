@@ -6,6 +6,18 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.29 (2026-12-19)
+
+- New: **PulseGuard Manager** (package `pulseguard-manager`) shows the PulseGuard of many PCs on one web page. See section 9 of the manual.
+  - Install it on one Linux PC that is always on. It asks each PC over SSH with a key that can run `pulseguard report` only; no PC gets a new listening port.
+  - The machine list is a set of cards that refresh themselves: the state, the health score and its last 24 hours, CPU and disk temperatures, the disk life and its outlook, and the heaviest reason. Each PC has a detail page; there are also state-change events and accounts (admin and read-only). The page comes in 10 languages.
+  - State changes are sent to the same channels as PulseGuard itself (ntfy, a webhook, e-mail), and to Telegram and LINE.
+  - By default the page listens on 127.0.0.1 only. To open it from another PC, use `tailscale serve` or an SSH tunnel.
+- PulseGuard has two new commands for the Manager:
+  - `pulseguard report` prints the report the Manager reads. It leaves out the drive serial numbers.
+  - `sudo pulseguard manager-access add|remove|show` registers, removes or shows the Manager's key, limited to printing the report.
+- Fixed a curl process that could be left behind when curl ended before reading its settings while sending a notification.
+
 ## 0.2.28 (2026-12-18)
 
 - Fixed a panic ("failed printing to stdout: Broken pipe") when the output goes into a pipe whose reader closes first, as in `pulseguard status | head -3`. The command now ends quietly, like other commands.

@@ -302,6 +302,12 @@ pulseguard memtest [status|schedule|reboot|cancel]
 pulseguard notify test
 pulseguard usage [--json]
 
+# The report and key for PulseGuard Manager (section 9)
+pulseguard report
+sudo pulseguard manager-access add '<the key the Manager shows>'
+sudo pulseguard manager-access remove [--user]
+sudo pulseguard manager-access show
+
 # Update check and versions
 pulseguard update check [--json]
 pulseguard --version
@@ -353,7 +359,77 @@ If `status.json` has not been updated for more than three check intervals (90 se
 
 ---
 
-## 9. Updating & Uninstalling
+## 9. Many PCs on one page (PulseGuard Manager)
+
+PulseGuard Manager is a separate package that shows the PulseGuard of many PCs on one web page. Install it on one Linux PC that is always on. Each PC you want to see needs PulseGuard 0.2.29 or later and sshd.
+
+### Install
+
+From the repositories of section 2:
+
+```bash
+sudo apt install pulseguard-manager      # Ubuntu / Debian
+sudo dnf install pulseguard-manager      # Fedora / RHEL / Alma
+sudo zypper install pulseguard-manager   # openSUSE
+sudo pacman -S pulseguard-manager        # Arch Linux
+```
+
+The service `pulseguard-manager` starts and the page listens on `http://127.0.0.1:8740`.
+
+### Getting started
+
+```bash
+# 1. Make an account for the page (the password is asked twice)
+sudo -u pulseguard-manager pulseguard-manager user add admin
+
+# 2. Show the line to run on each PC (also shown on the page under "Add a machine")
+sudo -u pulseguard-manager pulseguard-manager access
+#    Run the line it shows once on each PC:
+#    sudo pulseguard manager-access add 'ssh-ed25519 AAAA... pulseguard-manager@...'
+```
+
+3. On the page, under "Add a machine", enter each PC's name, address and SSH port. Check that the key fingerprint shown is the same as `sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on that PC, then add it.
+
+### Opening it from another PC
+
+By default the page listens inside this PC only (127.0.0.1). To open it from a browser on another PC, use one of these:
+
+```bash
+# With Tailscale (once, on this PC)
+sudo tailscale serve --bg --https=443 http://127.0.0.1:8740
+
+# With an SSH tunnel (on the PC you open it from)
+ssh -N -L 8740:127.0.0.1:8740 <the Manager PC>
+#   then open http://localhost:8740 in the browser
+```
+
+### What it does
+
+- **Machine list**: one card per PC, refreshed automatically: the state, the health score and its last 24 hours, CPU and disk temperatures, the disk life and its outlook, and the heaviest reason. It can also be shown as a table.
+- **Details**: each PC's reasons and what to do, storage, power, temperature, evacuation state, and PulseGuard's report itself.
+- **Events**: when each state changed.
+- **Notifications**: when a PC gets worse, recovers, stops answering, or its SSH key changes. The channels are the same as PulseGuard's own (ntfy, a webhook, e-mail), plus Telegram and LINE. Enter them under Settings and try them with "Send a test".
+- **Accounts**: admin (adds machines and changes settings) and read-only. Add, change and remove them under Settings.
+
+### Safety by design
+
+- The Manager logs in to each PC over SSH as the account `pgmon` with its key. That key can run `pulseguard report` only: no shell, no terminal, no forwarding. `pgmon`'s home and key file belong to root, so `pgmon` cannot change them.
+- No PC gets a new listening port, and no PC sends anything new out.
+- The Manager's page answers only when opened by an IP address, localhost, a Tailscale name, this PC's name, or the page address set in its settings.
+
+### Stopping
+
+```bash
+# On each PC: remove the Manager's key (--user also removes the pgmon account)
+sudo pulseguard manager-access remove --user
+
+# On the Manager PC
+sudo apt remove pulseguard-manager       # the history and key stay in /var/lib/pulseguard-manager
+```
+
+---
+
+## 10. Updating & Uninstalling
 
 ### Updating
 - **Ubuntu / Debian**: `sudo apt update && sudo apt install --only-upgrade pulseguard`
@@ -377,7 +453,7 @@ sudo pacman -R pulseguard
 
 ---
 
-## 10. Troubleshooting
+## 11. Troubleshooting
 
 - **"pulseguardd is not running"**: run `sudo systemctl enable --now pulseguard`; `sudo journalctl -u pulseguard` shows why it stopped.
 - **"Drive health is not being read"** on the Storage page: install `smartmontools`. Virtual machines have no SMART data.
