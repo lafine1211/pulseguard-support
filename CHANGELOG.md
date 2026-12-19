@@ -6,6 +6,13 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.33 (2026-12-20)
+
+- PulseGuard Manager: a machine's name, address, SSH port and tags can now be changed on its page. When the address or the port changes, the SSH keys of the new address are compared first, as when adding a machine.
+- PulseGuard Manager: a machine's page now shows the SMART details, kernel log counts (disk I/O errors, USB disconnects and more), the state of the automatic measures, the hardware list, a pending restart and the memory test, and usage. A pending restart is also shown on the card in the list. The full content a machine sent (JSON) is no longer shown.
+- `pulseguard report` now also returns a pending restart, the memory test and the usage report. To see them in the Manager, update PulseGuard on each machine to 0.2.33.
+- PulseGuard Manager can now change six settings of a machine, only when that machine's root allows it with `sudo pulseguard manager-access allow-settings`: the charge limit (on or off, and 50 to 100%), slowing the CPU when hot, turning off swap on disk, how often SMART is read (5 to 1440 minutes), and the devices not to notify about. Notification destinations, the emergency backup destination, the language and everything else cannot be changed. The machine's own PulseGuard checks each change again before applying it, and shows and records it on that machine. Run `sudo pulseguard manager-access deny-settings` to stop it.
+
 ## 0.2.32 (2026-12-20)
 
 - `pulseguard-manager user add` now shows the required length (at least 12 characters) at the password prompt. A password that is too short is refused right after the first entry, and the message says that no account was created. The same goes for two entries that differ and for an account name with characters that cannot be used. These messages follow the shell's language, in 10 languages.

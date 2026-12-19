@@ -406,14 +406,28 @@ ssh -N -L 8740:127.0.0.1:8740 <the Manager PC>
 ### What it does
 
 - **Machine list**: one card per PC, refreshed automatically: the state, the health score and its last 24 hours, CPU and disk temperatures, the disk life and its outlook, and the heaviest reason. It can also be shown as a table.
-- **Details**: each PC's reasons and what to do, storage, power, temperature, evacuation state, and PulseGuard's report itself.
+- **Details**: each PC's reasons and what to do, storage (with the SMART details), power, temperature, evacuation state, kernel log counts (disk I/O errors, USB disconnects and more), the state of the automatic measures, the hardware list, a pending restart and the memory test, and usage. A pending restart is also shown on the card in the list (a pending restart, the memory test and usage need PulseGuard 0.2.33 or later on each PC).
+- **Changing a registration**: on each PC's page, change its name, address, SSH port and tags. When the address or the port changes, the key fingerprint of the new address is checked first, as when adding a machine.
 - **Events**: when each state changed.
 - **Notifications**: when a PC gets worse, recovers, stops answering, or its SSH key changes. The channels are the same as PulseGuard's own (ntfy, a webhook, e-mail), plus Telegram and LINE. Enter them under Settings and try them with "Send a test".
 - **Accounts**: admin (adds machines and changes settings) and read-only. Add, change and remove them under Settings.
 
+### Changing a PC's settings from the Manager
+
+Six of a PC's settings can be changed from the Manager's page, only when that PC's root allows it. Each PC needs PulseGuard 0.2.33 or later.
+
+```bash
+# On each PC, allow it (deny-settings to stop)
+sudo pulseguard manager-access allow-settings
+```
+
+- Only these six can be changed: the charge limit (on or off, and 50 to 100%), slowing the CPU when hot, turning off swap on disk, how often SMART is read (5 to 1440 minutes), and the devices not to notify about.
+- Notification destinations, the emergency backup destination, the language and everything else cannot be changed. Even a Manager taken over cannot redirect a destination to send information out.
+- The PC's own PulseGuard checks each change again before applying it, and shows and records it on that PC.
+
 ### Safety by design
 
-- The Manager logs in to each PC over SSH as the account `pgmon` with its key. That key can run `pulseguard report` only: no shell, no terminal, no forwarding. `pgmon`'s home and key file belong to root, so `pgmon` cannot change them.
+- The Manager logs in to each PC over SSH as the account `pgmon` with its key. That key can run `pulseguard report` only: no shell, no terminal, no forwarding. On a PC that allows settings changes, `pgmon` still cannot write the settings file; it can only leave a change request. `pgmon`'s home and key file belong to root, so `pgmon` cannot change them.
 - No PC gets a new listening port, and no PC sends anything new out.
 - The Manager's page answers only when opened by an IP address, localhost, a Tailscale name, this PC's name, or the page address set in its settings.
 
