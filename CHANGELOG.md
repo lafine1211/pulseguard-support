@@ -6,6 +6,11 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.34 (2026-12-20)
+
+- `pulseguard manager-access` now prints its messages in the shell's language, in 10 languages. `allow-settings` and `show` describe each of the six settings the Manager can change.
+- Fixed `pulseguard manager-access show` saying "`pulseguard report --json` only" even when settings changes are allowed. It now says "read only" when they are not allowed, and "reads the report and changes only the settings below" when they are. The descriptions of the `pulseguard-manager` service and package no longer say "read only".
+
 ## 0.2.33 (2026-12-20)
 
 - PulseGuard Manager: a machine's name, address, SSH port and tags can now be changed on its page. When the address or the port changes, the SSH keys of the new address are compared first, as when adding a machine.
