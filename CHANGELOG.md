@@ -6,6 +6,11 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.35 (2026-12-20)
+
+- The memory compression (zram) advice now follows the actual state. It used to look only at whether zram was running, so right after installing zram-tools, before it had started, it still said "install it with sudo apt install zram-tools". Now it says `sudo systemctl start zramswap` when it is installed but not running, `sudo systemctl enable --now zramswap` when it is not enabled, and gives the install command only when it is not installed. With zram-generator it gives the matching commands too. When zram is set up some other way, no advice is shown.
+- The disk wear advice also gives the command for zram-tools that is installed but not running.
+
 ## 0.2.34 (2026-12-20)
 
 - `pulseguard manager-access` now prints its messages in the shell's language, in 10 languages. `allow-settings` and `show` describe each of the six settings the Manager can change.

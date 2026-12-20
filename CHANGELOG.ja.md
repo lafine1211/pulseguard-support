@@ -6,6 +6,11 @@ PulseGuard のユーザー向け変更履歴です。
 
 ---
 
+## 0.2.35 (2026-12-20)
+
+- メモリーの圧縮(zram)の案内を、状態に合わせて分けるようにしました。これまでは zram が動いているかだけを見ていたため、zram-tools を入れた直後で、まだ動き出していないときも「sudo apt install zram-tools で入ります」と案内していました。入っていて動いていないときは `sudo systemctl start zramswap`、有効になっていないときは `sudo systemctl enable --now zramswap`、入っていないときだけ入れ方を案内します。zram-generator を使っているときも、その状態に合うコマンドを案内します。ほかの方法で zram を設定しているときは、案内を出しません。
+- ディスクの摩耗の案内でも、zram-tools が入っていて動いていないときのコマンドを示すようにしました。
+
 ## 0.2.34 (2026-12-20)
 
 - `pulseguard manager-access` の表示を、シェルの言語に合わせて 10 言語で出すようにしました。`allow-settings` と `show` では、Manager が変えられる 6 項目のそれぞれに説明を付けます。
