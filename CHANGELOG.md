@@ -6,6 +6,11 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.36 (2026-12-21)
+
+- When the count of unreadable or reallocated sectors on a disk rises, PulseGuard now keeps reporting the rise for 24 hours from the moment it was seen. Before, a rise seen near the end of the previous 24-hour window disappeared from the report within minutes.
+- For SATA disks, the unreadable or reallocated sectors figure now shows its breakdown next to the total, for example "1 (remapped 1, pending 0, unreadable 0)". These are the SMART 5, 197 and 198 values. It appears on the screen, in the output of the `pulseguard` command, and in the PulseGuard Manager web table. The text is shown in 10 languages.
+
 ## 0.2.35 (2026-12-20)
 
 - The memory compression (zram) advice now follows the actual state. It used to look only at whether zram was running, so right after installing zram-tools, before it had started, it still said "install it with sudo apt install zram-tools". Now it says `sudo systemctl start zramswap` when it is installed but not running, `sudo systemctl enable --now zramswap` when it is not enabled, and gives the install command only when it is not installed. With zram-generator it gives the matching commands too. When zram is set up some other way, no advice is shown.
