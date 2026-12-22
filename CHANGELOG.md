@@ -6,6 +6,12 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.38 (2026-12-22)
+
+- The CPU temperature that counts as critical is now set per CPU: 5°C below the temperature at which the CPU slows itself down, when that is known, and 95°C as before when it is not. Before, it was 95°C on every machine, so a CPU that slows itself down at 105°C was reported as critical during any long heavy job.
+- Fixed laptops on battery that stayed at Critical or Degraded after the temperature fell: the condition for going back included being on AC power. Now the state goes back after the CPU has been below 80°C, the drives below 60°C and the battery below 40°C for 10 minutes, whatever the power source.
+- While the state is kept at Critical or Degraded after the readings have fallen, PulseGuard now says so and why: the state the current readings alone would give, how many minutes are left, and which readings are still too high. It is shown in the window, in `pulseguard status` and in the terminal screen, in 10 languages.
+
 ## 0.2.37 (2026-12-22)
 
 - When a drive's count of reads it could not correct (SMART 187) increases, PulseGuard now reports it as critical for 24 hours from the moment it rose. Before, a value above 0 only produced the "signs of wear" warning, and an increase was not reported. 187 counts the reads the drive could not fix even with its error correction. An increase is handled like an increase of the unreadable or reallocated places (SMART 5, 197 and 198): it is notified as a failing disk, and swap is moved off the disk. The display of the unreadable or reallocated places and its breakdown are unchanged. The text is shown in 10 languages.
