@@ -6,6 +6,10 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.39 (2026-12-22)
+
+- Read/write errors that appear when an external disk is unplugged while it is in use are now told apart from a failing disk. Before, a disk that had been unplugged was treated as an internal disk, the advice was "the disk is starting to become unreadable; replace the disk", and the score went down. PulseGuard now remembers which disks were external, and errors that the kernel log shows were caused by the unplugging are reported as "the disk was removed while it was in use". The advice says this is not a sign of a failing disk, to use "safely remove" before unplugging, and, if it was being written to, to check the file system the next time it is connected. The score and the state are not changed, and no notification is sent. Errors that the unplugging does not explain are reported as before. The text is shown in 10 languages.
+
 ## 0.2.38 (2026-12-22)
 
 - The CPU temperature that counts as critical is now set per CPU: 5°C below the temperature at which the CPU slows itself down, when that is known, and 95°C as before when it is not. Before, it was 95°C on every machine, so a CPU that slows itself down at 105°C was reported as critical during any long heavy job.
