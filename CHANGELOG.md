@@ -6,6 +6,10 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.37 (2026-12-22)
+
+- When a drive's count of reads it could not correct (SMART 187) increases, PulseGuard now reports it as critical for 24 hours from the moment it rose. Before, a value above 0 only produced the "signs of wear" warning, and an increase was not reported. 187 counts the reads the drive could not fix even with its error correction. An increase is handled like an increase of the unreadable or reallocated places (SMART 5, 197 and 198): it is notified as a failing disk, and swap is moved off the disk. The display of the unreadable or reallocated places and its breakdown are unchanged. The text is shown in 10 languages.
+
 ## 0.2.36 (2026-12-21)
 
 - When the count of unreadable or reallocated sectors on a disk rises, PulseGuard now keeps reporting the rise for 24 hours from the moment it was seen. Before, a rise seen near the end of the previous 24-hour window disappeared from the report within minutes.
