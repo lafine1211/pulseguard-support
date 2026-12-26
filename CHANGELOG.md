@@ -6,6 +6,15 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.40 (2026-12-27)
+
+- Fixed the name of the PulseGuard Manager key, which did not include the name of the machine that runs Manager. Keys you have already registered keep working.
+- Fingerprints and keys are now shown in a typeface that makes 0 and O, and 1, l and I, easier to tell apart. On the pages for adding and editing a machine, you can paste the output from the machine to see whether the fingerprint matches.
+- When `manager-access add` creates the account `pgmon`, it now says so, and that software watching for file changes will report it.
+- PulseGuard Manager no longer shows a life of 100% for drives whose life cannot be read, such as SD cards and hard disks. It now says that the life cannot be read.
+- Read errors from the empty floppy drive of a virtual machine, or from an unreadable CD or DVD, no longer put the PC in the critical state as a sign of a failing disk.
+- Fixed: the app could crash while a confirmation window was open.
+
 ## 0.2.39 (2026-12-22)
 
 - Read/write errors caused by unplugging an external disk while it is in use are now told apart from a failing disk. PulseGuard also explains how to remove the disk and what to check the next time you connect it.
