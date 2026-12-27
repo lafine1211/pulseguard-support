@@ -6,6 +6,10 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.42 (2026-12-27)
+
+- Some SATA SSDs (such as Transcend drives with a Silicon Motion controller) showed 100% life although part of it had been used. The remaining life of SMART attribute 169 is now shown when it agrees with the erase counts.
+
 ## 0.2.41 (2026-12-27)
 
 - Corrected the text shown while the hardware is in a critical state, which said that RoamSwitch is told not to accept new work. RoamSwitch Server only sends a notice about the state and does not stop any work.
