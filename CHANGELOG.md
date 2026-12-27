@@ -6,6 +6,10 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.41 (2026-12-27)
+
+- Corrected the text shown while the hardware is in a critical state, which said that RoamSwitch is told not to accept new work. RoamSwitch Server only sends a notice about the state and does not stop any work.
+
 ## 0.2.40 (2026-12-27)
 
 - Fixed the name of the PulseGuard Manager key, which did not include the name of the machine that runs Manager. Keys you have already registered keep working.
