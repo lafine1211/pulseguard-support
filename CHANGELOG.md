@@ -6,6 +6,17 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.43 (2026-12-30)
+
+- Charging can now always stop at the limit, even when the battery has no problem, to slow battery wear. Turn it on in the Protection page; it is off at first. The PC runs for a shorter time on battery.
+- Added a "Charge to 100% this time" button. The limit comes back when you unplug the PC or after 24 hours.
+- A new charge limit percentage takes effect at once. Before, changing it while the limit was in force had no effect.
+- When the machine resets the limit, PulseGuard sets it again. When another program keeps changing it, PulseGuard stops and tells you.
+- "Always stop charging at the limit" can also be changed from PulseGuard Manager, only on machines that allow settings to be changed. Machines that already allow it accept this setting too.
+- Added support for laptops that only have a "long life" switch (such as Lenovo models other than ThinkPad).
+- On Dell laptops, fixed the limit sometimes not working because the charge type did not match it.
+- When a battery problem makes PulseGuard set a limit, it no longer raises a lower limit you had set.
+
 ## 0.2.42 (2026-12-27)
 
 - Some SATA SSDs (such as Transcend drives with a Silicon Motion controller) showed 100% life although part of it had been used. The remaining life of SMART attribute 169 is now shown when it agrees with the erase counts.

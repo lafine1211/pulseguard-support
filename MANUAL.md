@@ -100,7 +100,7 @@ sudo systemctl reload pulseguard
 sudo journalctl -u pulseguard -f
 ```
 
-When `pulseguardd` stops, it puts back the CPU governor and charge limit it changed. What it changed is kept in `/var/lib/pulseguard`, so it can still be put back after a restart.
+When `pulseguardd` stops, it puts back the CPU governor and charge limit it changed. What it changed is kept in `/var/lib/pulseguard`, so it can still be put back after a restart. With "Always stop charging at the limit" on, the charge limit stays when the PC is shut down or restarted.
 
 ---
 
@@ -185,6 +185,7 @@ Emergency evacuation is a last resort in the critical state. For regular backups
 The Protection page switches these automatic protections. Switching one off puts back what it changed.
 
 - **Set a battery charge limit automatically**: when the battery is worn, hot or shows a voltage fault while on AC power, charging stops at the limit (80% by default). Only on supported laptops (ThinkPad, ASUS, Dell, Framework and others).
+- **Always stop charging at the limit**: charging stops at the limit even when the battery has no problem, to slow battery wear. Off at first. The PC runs for a shorter time on battery while it is on. The limit can be 50 to 100%. When you need a full battery, for example before going out, press **Charge to 100% this time**; the limit comes back when you unplug the PC or after 24 hours. On laptops that only have a "long life" switch, the model decides the percentage.
 - **Switch the CPU to powersave when hot**: at 85°C or more for 3 minutes the CPU governor is set to `powersave`, and back once things are normal.
 - **Stop swap on a failing drive**: when a drive gains bad sectors and the like, swap on that disk is turned off, only if the data fits in memory.
 - **Desktop notifications**: logged-in users are told about a new problem; a lasting critical one is repeated every hour.
@@ -250,6 +251,7 @@ pulseguard-tui --no-color --lang en
 | :--- | :--- |
 | `e` | Start the emergency evacuation (press `y` to confirm) |
 | `m` | Undo protection (CPU governor and charge limit) |
+| `f` | Charge to 100% this time (press again to cancel) |
 | `r` | Read the configuration file again |
 | `d` | Show the environment diagnosis |
 | `s` | Settings (every key; `↑`/`↓` to select, `Enter` to change, `s` to save, `t` to send a test, `Esc` to close) |
@@ -293,6 +295,8 @@ pulseguard config lang <system|ja|en|zh-Hans|zh-Hant|ko|de|fr|es|it|pt-PT>
 # Protections
 pulseguard mitigate status
 pulseguard mitigate charge-limit on|off
+pulseguard mitigate charge-always on|off  # always stop charging at the limit
+pulseguard mitigate charge-full on|off    # charge to 100% this time, or cancel it
 pulseguard mitigate thermal on|off
 pulseguard mitigate restore        # put back the CPU governor and charge limit
 
@@ -333,6 +337,7 @@ selftest = "short_weekly"      # off | short_weekly | short_weekly_long_monthly
 
 [mitigation]
 auto_battery_charge_limit = true   # charge limit when the battery has a problem and AC is connected
+always_charge_limit = false        # always stop at the limit, even when the battery has no problem
 charge_limit_pct = 80              # charge limit (50-100)
 auto_thermal_throttle = true       # powersave after 3 minutes at 85°C or more
 auto_disable_disk_swap = true      # turn off swap on a failing disk
@@ -414,14 +419,14 @@ ssh -N -L 8740:127.0.0.1:8740 <the Manager PC>
 
 ### Changing a PC's settings from the Manager
 
-Six of a PC's settings can be changed from the Manager's page, only when that PC's root allows it. Each PC needs PulseGuard 0.2.33 or later.
+Seven of a PC's settings can be changed from the Manager's page, only when that PC's root allows it. Each PC needs PulseGuard 0.2.33 or later (0.2.43 or later for "Always stop charging at the limit").
 
 ```bash
 # On each PC, allow it (deny-settings to stop)
 sudo pulseguard manager-access allow-settings
 ```
 
-- Only these six can be changed: the charge limit (on or off, and 50 to 100%), slowing the CPU when hot, turning off swap on disk, how often SMART is read (5 to 1440 minutes), and the devices not to notify about.
+- Only these seven can be changed: the charge limit (used when the battery has a problem, always used, and 50 to 100%), slowing the CPU when hot, turning off swap on disk, how often SMART is read (5 to 1440 minutes), and the devices not to notify about.
 - Notification destinations, the emergency backup destination, the language and everything else cannot be changed. Even a Manager taken over cannot redirect a destination to send information out.
 - The PC's own PulseGuard checks each change again before applying it, and shows and records it on that PC.
 

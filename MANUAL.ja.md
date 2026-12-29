@@ -100,7 +100,7 @@ sudo systemctl reload pulseguard
 sudo journalctl -u pulseguard -f
 ```
 
-`pulseguardd` を止めると、PulseGuard が変えた CPU ガバナーと充電上限を元に戻します。変えた状態は `/var/lib/pulseguard` に残すため、途中で再起動しても元に戻せます。
+`pulseguardd` を止めると、PulseGuard が変えた CPU ガバナーと充電上限を元に戻します。変えた状態は `/var/lib/pulseguard` に残すため、途中で再起動しても元に戻せます。「いつも充電を上限で止める」がオンのときは、PC を終了・再起動しても充電の上限を残します。
 
 ---
 
@@ -185,6 +185,7 @@ PulseGuard は 0 から 100 の点数と、次の 3 つの状態で表します�
 「保護」ページで、次の自動の保護をオン・オフできます。オフにすると、その保護で変えた設定を元に戻します。
 
 - **電池の充電上限を自動で設定**: 電池の劣化・高温・電圧の異常があり、AC 電源につながっているとき、充電を上限（既定 80%）で止めます。対応機種（ThinkPad、ASUS、Dell、Framework など）だけで使えます。
+- **いつも充電を上限で止める**: 電池に異常がなくても、充電を上限で止めて電池の劣化を遅らせます。最初はオフです。オンにすると、電池で使える時間は短くなります。上限は 50〜100% で変えられます。外出の前などに満充電にしたいときは **今回だけ 100% まで充電** を押します。電源を抜くか、24 時間たつと、上限に戻ります。上限の % を選べず「長持ち」の切り替えだけがある機種では、止まる % は機種が決めます。
 - **高温のとき CPU を省電力にする**: CPU が 85°C 以上を 3 分続けたとき、CPU ガバナーを `powersave` にします。正常に戻ると元に戻します。
 - **壊れかけたディスクのスワップを止める**: ディスクに読めない場所が増えたときなど、ディスク上のスワップを止めます。メモリに収まる場合だけ止めます。
 - **デスクトップに通知する**: 新しい問題が見つかったときに、ログインしている人の画面へ知らせます。危険な状態が続くときは 1 時間ごとに知らせます。
@@ -250,6 +251,7 @@ pulseguard-tui --no-color --lang ja
 | :--- | :--- |
 | `e` | 緊急退避を実行（確認で `y` を押すと実行） |
 | `m` | 保護を元に戻す（CPU ガバナーと充電上限） |
+| `f` | 今回だけ 100% まで充電（もう一度押すとやめる） |
 | `r` | 設定ファイルを読み直す |
 | `d` | 動作環境の診断を表示 |
 | `s` | 設定（すべての項目。`↑`/`↓` で選び、`Enter` で変え、`s` で保存、`t` でテスト送信、`Esc` で閉じる） |
@@ -293,6 +295,8 @@ pulseguard config lang <system|ja|en|zh-Hans|zh-Hant|ko|de|fr|es|it|pt-PT>
 # 保護の切り替え
 pulseguard mitigate status
 pulseguard mitigate charge-limit on|off
+pulseguard mitigate charge-always on|off  # いつも充電を上限で止める
+pulseguard mitigate charge-full on|off    # 今回だけ 100% まで充電する、またはやめる
 pulseguard mitigate thermal on|off
 pulseguard mitigate restore        # CPU ガバナーと充電上限を元に戻す
 
@@ -333,6 +337,7 @@ selftest = "short_weekly"      # off | short_weekly | short_weekly_long_monthly
 
 [mitigation]
 auto_battery_charge_limit = true   # 電池に異常があり AC 接続中なら充電上限を設定
+always_charge_limit = false        # 電池に異常がなくても、いつも充電を上限で止める
 charge_limit_pct = 80              # 充電上限（50〜100）
 auto_thermal_throttle = true       # 85°C 以上が 3 分続いたら powersave
 auto_disable_disk_swap = true      # 壊れかけたディスクのスワップを止める
@@ -414,14 +419,14 @@ ssh -N -L 8740:127.0.0.1:8740 <Manager の PC>
 
 ### 各 PC の設定を Manager から変える
 
-各 PC の設定のうち 6 項目は、その PC の root が許したときだけ、Manager の PC の画面から変えられます。各 PC に PulseGuard 0.2.33 以降が要ります。
+各 PC の設定のうち 7 項目は、その PC の root が許したときだけ、Manager の PC の画面から変えられます。各 PC に PulseGuard 0.2.33 以降が要ります（「いつも充電を上限で止める」は 0.2.43 以降）。
 
 ```bash
 # 各 PC で許す(やめるときは deny-settings)
 sudo pulseguard manager-access allow-settings
 ```
 
-- 変えられるのは、充電の上限(使うかどうかと 50〜100%)、熱いときの CPU の抑制、ディスクのスワップを止める設定、SMART を調べる間隔(5〜1440 分)、通知しない機器の 6 項目だけです。
+- 変えられるのは、充電の上限(電池に異常があるときに使うか、いつも使うか、50〜100%)、熱いときの CPU の抑制、ディスクのスワップを止める設定、SMART を調べる間隔(5〜1440 分)、通知しない機器の 7 項目だけです。
 - 通知の宛先、緊急バックアップの保存先、言語などは変えられません。Manager が乗っ取られても、宛先を書き換えて情報を外へ送ることはできません。
 - 変更は、その PC の PulseGuard が確かめ直してから反映し、その PC の画面と記録に残します。
 
