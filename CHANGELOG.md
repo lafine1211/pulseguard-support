@@ -6,6 +6,18 @@ User-facing release notes for PulseGuard.
 
 ---
 
+## 0.2.45 (2027-01-01)
+
+- On machines whose CPU temperature cannot be read, it is now shown as "--" instead of 0°C, in the full-screen view (TUI), the command, the GUI and PulseGuard Manager. The Manager also no longer takes 0°C sent by older versions of PulseGuard as a temperature, and leaves it out of the graphs and the CSV file.
+- On machines whose battery capacity cannot be read, the battery health is now shown as "--" instead of 100%. PulseGuard Manager shows this once PulseGuard on the machine is 0.2.45 or later.
+
+## 0.2.44 (2026-12-31)
+
+- The machine page of PulseGuard Manager now has graphs of the health score, remaining drive life, and CPU and drive temperatures, for the last 7, 30 or 90 days. Records kept from before the update are shown too.
+- The machine list of PulseGuard Manager can be saved as a CSV file for spreadsheet programs.
+- In PulseGuard Manager, you can pause the notifications about one machine for a set time while you replace parts or restart it. They come back by themselves when the time is up, and any problem not yet reported is reported then. Notifications sent by PulseGuard on the machine itself are not paused.
+- PulseGuard itself works the same as before.
+
 ## 0.2.43 (2026-12-30)
 
 - Charging can now always stop at the limit, even when the battery has no problem, to slow battery wear. Turn it on in the Protection page; it is off at first. The PC runs for a shorter time on battery.

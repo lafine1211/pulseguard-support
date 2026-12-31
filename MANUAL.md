@@ -412,6 +412,9 @@ ssh -N -L 8740:127.0.0.1:8740 <the Manager PC>
 
 - **Machine list**: one card per PC, refreshed automatically: the state, the health score and its last 24 hours, CPU and disk temperatures, the disk life and its outlook, and the heaviest reason. It can also be shown as a table.
 - **Details**: each PC's reasons and what to do, storage (with the SMART details), power, temperature, evacuation state, kernel log counts (disk I/O errors, USB disconnects and more), the state of the automatic measures, the hardware list, a pending restart and the memory test, and usage. A pending restart is also shown on the card in the list (a pending restart, the memory test and usage need PulseGuard 0.2.33 or later on each PC).
+- **Graphs**: each PC's page shows the health score, the remaining disk life, and CPU and disk temperatures over the last 7, 30 or 90 days. The daily values can also be shown as a table.
+- **CSV**: "Save as CSV" on the list saves a file for spreadsheet programs.
+- **Pausing notifications during work**: while you replace parts or restart a PC, its page can pause the Manager's notifications about it for a set time. States and events are still recorded. The notifications come back by themselves when the time is up, and any problem not yet reported is reported then. Notifications sent by PulseGuard on the PC itself are not paused.
 - **Changing a registration**: on each PC's page, change its name, address, SSH port and tags. When the address or the port changes, the key fingerprint of the new address is checked first, as when adding a machine.
 - **Events**: when each state changed.
 - **Notifications**: when a PC gets worse, recovers, stops answering, or its SSH key changes. The channels are the same as PulseGuard's own (ntfy, a webhook, e-mail), plus Telegram and LINE. Enter them under Settings and try them with "Send a test".
